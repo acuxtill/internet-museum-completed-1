@@ -1,4 +1,4 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://internetmuseum.kr').replace(/\/$/, '')
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.internetmuseum.kr').replace(/\/$/, '')
 
 export const SITE_TITLE = '404: INTERNET NOT FOUND — 사라진 인터넷 박물관'
 
