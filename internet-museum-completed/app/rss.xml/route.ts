@@ -1,6 +1,6 @@
 import { BLOG_POSTS } from '@/lib/data/blog'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://example.com'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://internetmuseum.kr'
 
 const escapeXml = (value: string) =>
   value
