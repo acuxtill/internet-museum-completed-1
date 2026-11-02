@@ -1,30 +1,40 @@
 import type { MetadataRoute } from 'next'
 
 import { BLOG_POSTS } from '@/lib/data/blog'
+import { parseBlogDate, SITE_URL } from '@/lib/site'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://internetmuseum.kr'
+const STATIC_ROUTES = [
+  '/2026',
+  '/archive',
+  '/blog',
+  '/chat',
+  '/ending',
+  '/games',
+  '/homepage',
+  '/memory',
+  '/music',
+  '/pc-communication',
+  '/timeline',
+  '/ucc',
+  '/village',
+]
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = [
-    '/',
-    '/2026',
-    '/archive',
-    '/blog',
-    '/chat',
-    '/ending',
-    '/games',
-    '/homepage',
-    '/memory',
-    '/music',
-    '/pc-communication',
-    '/timeline',
-    '/ucc',
-    '/village',
+  const now = new Date()
+
+  return [
+    { url: SITE_URL, lastModified: now, changeFrequency: 'weekly', priority: 1 },
+    ...STATIC_ROUTES.map((route) => ({
+      url: `${SITE_URL}${route}`,
+      lastModified: now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
+    ...BLOG_POSTS.map((post) => ({
+      url: `${SITE_URL}/blog/${post.slug}`,
+      lastModified: parseBlogDate(post.date),
+      changeFrequency: 'yearly' as const,
+      priority: 0.6,
+    })),
   ]
-
-  const blogRoutes = BLOG_POSTS.map((post) => ({
-    url: `${SITE_URL}/blog/${post.slug}`,
-  }))
-
-  return [...staticRoutes.map((route) => ({ url: `${SITE_URL}${route}` })), ...blogRoutes]
 }

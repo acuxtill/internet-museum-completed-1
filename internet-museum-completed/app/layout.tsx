@@ -5,16 +5,21 @@ import { CRTOverlay } from '@/components/crt-overlay'
 import { DiscoveryToast } from '@/components/discovery-toast'
 import { FxSync } from '@/components/fx-sync'
 import { GlitchTransition } from '@/components/glitch-transition'
+import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/lib/site'
 import './globals.css'
 
 const vt323 = VT323({ weight: '400', subsets: ['latin'], variable: '--font-vt323', display: 'swap' })
 const nanum = Nanum_Gothic_Coding({ weight: ['400', '700'], subsets: ['latin'], variable: '--font-nanum', display: 'swap' })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://internetmuseum.kr'),
-  title: '404: INTERNET NOT FOUND — 사라진 인터넷 박물관',
-  description:
-    '인터넷은 사라지지 않았지만, 우리가 사용하던 인터넷은 사라졌다. 개인 홈페이지, 채팅방, 블로그, 플래시 게임, MP3까지 — 2000년대 인터넷을 직접 체험하는 인터랙티브 박물관.',
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  alternates: {
+    types: {
+      'application/rss+xml': [{ url: '/rss.xml', title: SITE_TITLE }],
+    },
+  },
   generator: 'v0.app',
   icons: {
     icon: [
