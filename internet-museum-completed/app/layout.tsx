@@ -35,6 +35,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ko" className={`${vt323.variable} ${nanum.variable} bg-background`}>
+      <head>
+        <meta name="naver-site-verification" content="09996bb9184e77fff63e1f48e5b5e5136fcea587" />
+      </head>
       <body className="antialiased">
         {children}
         <CRTOverlay />
