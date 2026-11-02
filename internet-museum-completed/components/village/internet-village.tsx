@@ -1,0 +1,202 @@
+'use client'
+
+import Link from 'next/link'
+import { Archive, Clock, Gamepad2, Home, MessageSquare, Music, NotebookPen, Radio, Sparkles, Tv, TriangleAlert } from 'lucide-react'
+import type { MouseEvent } from 'react'
+import { ArchiveProgress } from '@/components/archive-progress'
+import { useArchive } from '@/lib/archive-store'
+import { PLACES, type Place } from '@/lib/data/places'
+import { useGlitchNavigate } from '@/lib/glitch'
+import { cn } from '@/lib/utils'
+import { ACCENTS, Building } from './building'
+
+const ICONS: Record<string, typeof Home> = {
+  homepage: Home,
+  chat: MessageSquare,
+  blog: NotebookPen,
+  games: Gamepad2,
+  music: Music,
+  ucc: Tv,
+  pc: Radio,
+}
+
+const STARS = Array.from({ length: 28 }, (_, index) => ({
+  left: `${(index * 37) % 100}%`,
+  top: `${(index * 53) % 60}%`,
+  delay: `${(index % 7) * 0.4}s`,
+}))
+
+function useGlitchLink() {
+  const navigate = useGlitchNavigate()
+  return (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
+    event.preventDefault()
+    navigate(href)
+  }
+}
+
+function SceneBuilding({ place, discovered, onNavigate }: { place: Place; discovered: boolean; onNavigate: ReturnType<typeof useGlitchLink> }) {
+  const accent = ACCENTS[place.accent]
+  return (
+    <Link
+      href={place.href}
+      onClick={(event) => onNavigate(event, place.href)}
+      aria-label={`${place.label} — ${place.tagline} (${place.years})${discovered ? ', 방문함' : ''}`}
+      className="group relative flex min-w-0 flex-1 flex-col items-center outline-none"
+    >
+      <div
+        role="tooltip"
+        className={cn(
+          'pointer-events-none absolute bottom-full left-1/2 z-10 mb-3 w-52 -translate-x-1/2 border-2 bg-black p-3 text-center font-pixel opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100',
+          accent.border,
+        )}
+      >
+        <p className={cn('text-xl leading-tight', accent.text)}>{place.label}</p>
+        <p className="mt-1 font-mono text-sm text-foreground">{`"${place.tagline}"`}</p>
+        <p className="mt-1 text-lg text-foreground/60">{place.years}</p>
+      </div>
+      <div className="w-full max-w-[150px] transition-transform duration-200 group-hover:-translate-y-1 group-focus-visible:-translate-y-1">
+        <Building place={place} discovered={discovered} />
+      </div>
+      <span
+        className="mt-2 border border-transparent px-1 font-pixel text-base leading-tight text-foreground/80 group-hover:border-phosphor group-hover:text-phosphor group-focus-visible:border-phosphor group-focus-visible:text-phosphor"
+      >
+        {place.label}
+      </span>
+    </Link>
+  )
+}
+
+export function InternetVillage() {
+  const { ids, count, total, endingUnlocked } = useArchive()
+  const onNavigate = useGlitchLink()
+
+  return (
+    <div className="min-h-dvh bg-background bg-grid">
+      <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-3 py-4 sm:px-6 sm:py-6">
+        <header className="flex flex-col gap-4 border-2 border-phosphor/50 bg-crt p-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-pixel text-lg tracking-[0.3em] text-phosphor/70">404: INTERNET NOT FOUND</p>
+            <h1 className="glow font-pixel text-5xl leading-none text-phosphor sm:text-6xl">INTERNET VILLAGE</h1>
+            <p className="mt-2 text-sm text-foreground/80">
+              인터넷은 사라지지 않았지만, 우리가 사용하던 인터넷은 사라졌다. 건물을 눌러 기억을 발굴하세요.
+            </p>
+          </div>
+          <Link href="/archive" className="group shrink-0 outline-none" aria-label={`아카이브 보기: ${total}개 중 ${count}개 발견`}>
+            <p className="font-pixel text-lg tracking-widest text-foreground/60 group-hover:text-phosphor">YOUR ARCHIVE →</p>
+            <ArchiveProgress count={count} total={total} segments={14} compact />
+          </Link>
+        </header>
+
+        <div className="overflow-hidden border-x-2 border-phosphor/50 bg-black py-1 font-pixel text-lg text-aqua" aria-hidden="true">
+          <p className="marquee">
+            {'★ 현재 접속자 1,024명 ★ 오늘의 인기 방제: "심심한 사람 들어와" ★ 新 플래시 게임 업데이트 ★ 도토리 2배 이벤트 진행중 ★ 일촌 신청이 3건 있습니다 ★'}
+          </p>
+        </div>
+
+        {/* desktop: village scene */}
+        <section
+          aria-label="인터넷 마을 지도"
+          className="relative hidden flex-1 flex-col justify-end overflow-hidden border-2 border-phosphor/50 bg-gradient-to-b from-[#050806] via-[#07110b] to-[#0b1a10] md:flex"
+        >
+          <div aria-hidden="true">
+            {STARS.map((star, index) => (
+              <span
+                key={index}
+                className="blink absolute block h-0.5 w-0.5 bg-foreground/70"
+                style={{ left: star.left, top: star.top, animationDelay: star.delay }}
+              />
+            ))}
+            <span className="absolute right-[8%] top-[10%] block h-12 w-12 bg-warn/80 shadow-[0_0_30px_rgba(255,214,10,.4)]" />
+            <span className="absolute right-[7%] top-[9%] block h-10 w-10 bg-[#050806]" />
+          </div>
+
+          <div className="relative flex items-end gap-3 px-6 pt-28 lg:gap-5 lg:px-10">
+            {PLACES.map((place) => (
+              <SceneBuilding key={place.id} place={place} discovered={ids.includes(place.archiveId)} onNavigate={onNavigate} />
+            ))}
+          </div>
+          <div
+            aria-hidden="true"
+            className="mt-2 h-10 border-t-2 border-phosphor/60 bg-[#0a120c]"
+            style={{ backgroundImage: 'repeating-linear-gradient(90deg, rgba(57,255,20,.35) 0 24px, transparent 24px 56px)', backgroundSize: '100% 2px', backgroundRepeat: 'repeat-x', backgroundPosition: '0 50%' }}
+          />
+        </section>
+
+        {/* mobile: card list */}
+        <section aria-label="인터넷 마을 장소 목록" className="flex-1 border-2 border-t-0 border-phosphor/50 bg-crt p-3 md:hidden">
+          <ul className="grid gap-3">
+            {PLACES.map((place) => {
+              const Icon = ICONS[place.id] ?? Home
+              const accent = ACCENTS[place.accent]
+              const discovered = ids.includes(place.archiveId)
+              return (
+                <li key={place.id}>
+                  <Link
+                    href={place.href}
+                    onClick={(event) => onNavigate(event, place.href)}
+                    className={cn('flex min-h-20 items-center gap-3 border-2 bg-black p-3 active:bg-white/5', accent.border)}
+                  >
+                    <span className={cn('grid h-12 w-12 shrink-0 place-items-center border-2', accent.border, accent.text)}>
+                      <Icon className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className={cn('block font-pixel text-2xl leading-none', accent.text)}>{place.label}</span>
+                      <span className="mt-1 block text-sm text-foreground">{`"${place.tagline}"`}</span>
+                      <span className="block font-pixel text-base text-foreground/60">{place.years}</span>
+                    </span>
+                    {discovered && <span className="shrink-0 font-pixel text-base text-phosphor">✓</span>}
+                    <span className="sr-only">{discovered ? '방문함' : '미방문'}</span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+
+        <nav aria-label="박물관 메뉴" className="grid grid-cols-2 gap-2 border-2 border-t-0 border-phosphor/50 bg-crt-2 p-2 sm:flex sm:flex-wrap">
+          <TaskLink href="/timeline" icon={Clock} label="TIMELINE" onNavigate={onNavigate} />
+          <TaskLink href="/archive" icon={Archive} label={`ARCHIVE ${count}/${total}`} onNavigate={onNavigate} />
+          <TaskLink href="/memory" icon={Sparkles} label="MEMORY" onNavigate={onNavigate} />
+          {endingUnlocked ? (
+            <TaskLink href="/ending" icon={TriangleAlert} label="SIGNAL LOST?" onNavigate={onNavigate} warn />
+          ) : (
+            <p className="col-span-2 flex min-h-11 items-center px-2 font-pixel text-lg text-foreground/50 sm:col-span-1 sm:ml-auto">
+              {'>'} 기록 15개를 모으면 무언가 일어납니다...
+            </p>
+          )}
+        </nav>
+      </div>
+    </div>
+  )
+}
+
+function TaskLink({
+  href,
+  icon: Icon,
+  label,
+  onNavigate,
+  warn,
+}: {
+  href: string
+  icon: typeof Home
+  label: string
+  onNavigate: ReturnType<typeof useGlitchLink>
+  warn?: boolean
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={(event) => onNavigate(event, href)}
+      className={cn(
+        'flex min-h-11 items-center justify-center gap-2 border-2 px-4 font-pixel text-xl',
+        warn
+          ? 'blink border-warn text-warn hover:bg-warn hover:text-black'
+          : 'border-phosphor/60 text-phosphor hover:bg-phosphor hover:text-black',
+      )}
+    >
+      <Icon className="h-4 w-4" aria-hidden="true" />
+      {label}
+    </Link>
+  )
+}

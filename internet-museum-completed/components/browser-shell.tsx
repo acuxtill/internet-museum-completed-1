@@ -1,0 +1,143 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { Archive, ArrowLeft, Clock, Globe, Home, Sparkles, Zap, ZapOff } from 'lucide-react'
+import { useArchive } from '@/lib/archive-store'
+import { useGlitchNavigate } from '@/lib/glitch'
+import { usePersistentStore } from '@/lib/persistent-store'
+import { settingsStore } from '@/lib/stores'
+import { cn } from '@/lib/utils'
+
+const HOST = 'http://www.internet-museum.co.kr'
+
+type BrowserShellProps = {
+  title: string
+  children: ReactNode
+  contentClassName?: string
+}
+
+const TOOLBAR_LINKS = [
+  { href: '/village', label: '마을', icon: Home },
+  { href: '/timeline', label: '타임라인', icon: Clock },
+  { href: '/archive', label: '아카이브', icon: Archive },
+  { href: '/memory', label: '기억', icon: Sparkles },
+]
+
+export function BrowserShell({ title, children, contentClassName }: BrowserShellProps) {
+  const pathname = usePathname()
+  const router = useRouter()
+  const navigate = useGlitchNavigate()
+  const { count, total } = useArchive()
+  const [settings, setSettings] = usePersistentStore(settingsStore)
+  const [address, setAddress] = useState(`${HOST}${pathname}`)
+
+  useEffect(() => {
+    setAddress(`${HOST}${pathname}`)
+  }, [pathname])
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    const raw = address.trim().replace(/^https?:\/\/[^/]+/i, '')
+    const path = raw.startsWith('/') ? raw : `/${raw}`
+    navigate(path || '/village')
+  }
+
+  const goBack = () => {
+    if (window.history.length > 1) router.back()
+    else router.push('/village')
+  }
+
+  return (
+    <div className="min-h-dvh bg-background bg-grid px-2 py-2 sm:px-4 sm:py-6">
+      <div className="mx-auto flex min-h-[calc(100dvh-1rem)] max-w-6xl flex-col border-2 border-[#2b322d] bg-crt sm:min-h-[calc(100dvh-3rem)] sm:border-[6px] sm:border-[#181b19] sm:outline sm:outline-2 sm:outline-[#2b322d]">
+        <header className="border-b-2 border-[#2b322d]">
+          <div className="flex items-center justify-between gap-2 bg-black px-3 py-1.5 font-pixel text-lg text-phosphor">
+            <p className="flex min-w-0 items-center gap-2 truncate">
+              <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">404 Explorer — {title}</span>
+            </p>
+            <p className="hidden shrink-0 text-foreground/60 sm:block">
+              ARCHIVE{' '}
+              <span className="text-phosphor">
+                {String(count).padStart(2, '0')}/{total}
+              </span>
+            </p>
+          </div>
+
+          <nav aria-label="브라우저 도구 모음" className="flex flex-wrap items-center gap-1 bg-crt-2 px-2 py-1.5">
+            <button
+              type="button"
+              onClick={goBack}
+              className="flex min-h-10 items-center gap-1.5 border border-transparent px-2 font-pixel text-lg text-foreground/90 hover:border-phosphor hover:text-phosphor"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>뒤로</span>
+            </button>
+            {TOOLBAR_LINKS.map(({ href, label, icon: Icon }) => {
+              const current = pathname === href
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={current ? 'page' : undefined}
+                  className={cn(
+                    'flex min-h-10 items-center gap-1.5 border px-2 font-pixel text-lg',
+                    current
+                      ? 'border-phosphor text-phosphor'
+                      : 'border-transparent text-foreground/90 hover:border-phosphor hover:text-phosphor',
+                  )}
+                >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <span className={cn(href === '/archive' && 'sr-only sm:not-sr-only')}>{label}</span>
+                  {href === '/archive' && <span className="text-phosphor sm:hidden">{count}</span>}
+                </Link>
+              )
+            })}
+            <button
+              type="button"
+              onClick={() => setSettings({ fx: !settings.fx })}
+              aria-pressed={settings.fx}
+              className="ml-auto flex min-h-10 items-center gap-1.5 border border-transparent px-2 font-pixel text-lg text-foreground/80 hover:border-warn hover:text-warn"
+            >
+              {settings.fx ? <Zap className="h-4 w-4" aria-hidden="true" /> : <ZapOff className="h-4 w-4" aria-hidden="true" />}
+              <span>FX {settings.fx ? 'ON' : 'OFF'}</span>
+              <span className="sr-only">화면 효과 켜기/끄기</span>
+            </button>
+          </nav>
+
+          <form onSubmit={onSubmit} className="flex items-center gap-2 bg-crt-2 px-2 pb-2">
+            <label htmlFor="address-bar" className="shrink-0 font-pixel text-lg text-foreground/60">
+              주소(D)
+            </label>
+            <input
+              id="address-bar"
+              value={address}
+              onChange={(event) => setAddress(event.target.value)}
+              spellCheck={false}
+              autoComplete="off"
+              className="min-h-9 w-full min-w-0 border border-[#3a443d] bg-black px-2 font-mono text-sm text-aqua outline-none focus:border-aqua"
+            />
+            <button
+              type="submit"
+              className="min-h-9 shrink-0 border border-[#3a443d] px-3 font-pixel text-lg text-foreground/90 hover:border-aqua hover:text-aqua"
+            >
+              이동
+            </button>
+          </form>
+        </header>
+
+        <main className={cn('flex-1', contentClassName)}>{children}</main>
+
+        <footer className="flex items-center justify-between gap-2 border-t-2 border-[#2b322d] bg-black px-3 py-1 font-pixel text-base text-foreground/60">
+          <p className="flex items-center gap-2">
+            <span className="inline-block h-2 w-2 bg-phosphor" aria-hidden="true" />
+            완료
+          </p>
+          <p className="truncate">인터넷 | 56Kbps | 보호 모드: 해제</p>
+        </footer>
+      </div>
+    </div>
+  )
+}
