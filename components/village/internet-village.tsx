@@ -79,7 +79,7 @@ export function InternetVillage() {
             <p className="font-pixel text-lg tracking-[0.3em] text-phosphor/70">404: INTERNET NOT FOUND</p>
             <h1 className="glow font-pixel text-5xl leading-none text-phosphor sm:text-6xl">INTERNET VILLAGE</h1>
             <p className="mt-2 text-sm text-foreground/80">
-              인터넷은 사라지지 않았지만, 우리가 사용하던 인터넷은 사라졌다. 건물을 눌러 기억을 발굴하세요.
+              인터넷은 사라지지 않았지만, 우리가 사용하던 인터넷은 사라졌다. 건물을 눌러 기억을 발굴하세요..
             </p>
           </div>
           <Link href="/archive" className="group shrink-0 outline-none" aria-label={`아카이브 보기: ${total}개 중 ${count}개 발견`}>
