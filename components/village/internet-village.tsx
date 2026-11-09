@@ -10,6 +10,7 @@ import { useGlitchNavigate } from '@/lib/glitch'
 import { cn } from '@/lib/utils'
 import { ACCENTS, Building } from './building'
 import { NightSky } from './night-sky'
+import { VillageSides } from './village-sides'
 
 const ICONS: Record<string, typeof Home> = {
   homepage: Home,
@@ -80,6 +81,7 @@ export function InternetVillage() {
 
   return (
     <div className="min-h-dvh bg-background bg-grid">
+      <VillageSides />
       <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-3 py-4 sm:px-6 sm:py-6">
         <header className="flex flex-col gap-4 border-2 border-phosphor/50 bg-crt p-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
