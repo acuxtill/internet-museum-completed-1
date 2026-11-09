@@ -320,6 +320,30 @@
   to { transform: none; }
 }
 
+/* ---------- Village night sky ---------- */
+.twinkle {
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.shooting-star {
+  animation: shooting-star 11s ease-in infinite;
+}
+@keyframes shooting-star {
+  0%, 88% { opacity: 0; transform: translate(0, 0) rotate(-24deg); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-260px, 116px) rotate(-24deg); }
+}
+.window-flicker {
+  animation: window-flicker 7s steps(1) infinite;
+}
+@keyframes window-flicker {
+  0%, 62%, 66%, 100% { opacity: 0.8; }
+  64% { opacity: 0.15; }
+}
+
 /* ---------- Reduced motion / FX off ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,

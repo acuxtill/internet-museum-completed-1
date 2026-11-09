@@ -2,13 +2,14 @@
 
 import Link from 'next/link'
 import { Archive, Clock, Gamepad2, Home, MessageSquare, Music, NotebookPen, Radio, Sparkles, Tv, TriangleAlert } from 'lucide-react'
-import type { MouseEvent } from 'react'
+import type { CSSProperties, MouseEvent } from 'react'
 import { ArchiveProgress } from '@/components/archive-progress'
 import { useArchive } from '@/lib/archive-store'
 import { PLACES, type Place } from '@/lib/data/places'
 import { useGlitchNavigate } from '@/lib/glitch'
 import { cn } from '@/lib/utils'
 import { ACCENTS, Building } from './building'
+import { NightSky } from './night-sky'
 
 const ICONS: Record<string, typeof Home> = {
   homepage: Home,
@@ -19,12 +20,6 @@ const ICONS: Record<string, typeof Home> = {
   ucc: Tv,
   pc: Radio,
 }
-
-const STARS = Array.from({ length: 28 }, (_, index) => ({
-  left: `${(index * 37) % 100}%`,
-  top: `${(index * 53) % 60}%`,
-  delay: `${(index % 7) * 0.4}s`,
-}))
 
 function useGlitchLink() {
   const navigate = useGlitchNavigate()
@@ -55,11 +50,23 @@ function SceneBuilding({ place, discovered, onNavigate }: { place: Place; discov
         <p className="mt-1 font-mono text-sm text-foreground">{`"${place.tagline}"`}</p>
         <p className="mt-1 text-lg text-foreground/60">{place.years}</p>
       </div>
-      <div className="w-full max-w-[150px] transition-transform duration-200 group-hover:-translate-y-1 group-focus-visible:-translate-y-1">
+      <div
+        className="relative w-full max-w-[150px] transition-[transform,filter] duration-300 [filter:drop-shadow(0_0_0_transparent)] group-hover:-translate-y-1.5 group-hover:[filter:drop-shadow(0_0_14px_var(--glow))] group-focus-visible:-translate-y-1.5 group-focus-visible:[filter:drop-shadow(0_0_14px_var(--glow))]"
+        style={{ '--glow': `color-mix(in oklab, ${accent.hex} 55%, transparent)` } as CSSProperties}
+      >
         <Building place={place} discovered={discovered} />
       </div>
+      {/* 건물 앞 바닥에 번지는 불빛 */}
       <span
-        className="mt-2 border border-transparent px-1 font-pixel text-base leading-tight text-foreground/80 group-hover:border-phosphor group-hover:text-phosphor group-focus-visible:border-phosphor group-focus-visible:text-phosphor"
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-6 left-1/2 block h-5 w-[130%] -translate-x-1/2 rounded-[50%] opacity-25 blur-md transition-opacity duration-300 group-hover:opacity-60"
+        style={{ background: accent.hex }}
+      />
+      <span
+        className={cn(
+          'relative mt-3 px-1.5 py-0.5 font-pixel text-base leading-tight text-foreground/70 transition-colors group-hover:text-black group-focus-visible:text-black',
+          accent.hoverBg,
+        )}
       >
         {place.label}
       </span>
@@ -97,34 +104,38 @@ export function InternetVillage() {
         {/* desktop: village scene */}
         <section
           aria-label="인터넷 마을 지도"
-          className="relative hidden flex-1 flex-col justify-end overflow-hidden border-2 border-phosphor/50 bg-gradient-to-b from-[#050806] via-[#07110b] to-[#0b1a10] md:flex"
+          className="relative hidden min-h-[560px] flex-1 flex-col justify-end overflow-hidden border-2 border-phosphor/50 bg-[#020403] md:flex"
         >
-          <div aria-hidden="true">
-            {STARS.map((star, index) => (
-              <span
-                key={index}
-                className="blink absolute block h-0.5 w-0.5 bg-foreground/70"
-                style={{ left: star.left, top: star.top, animationDelay: star.delay }}
-              />
-            ))}
-            <span className="absolute right-[8%] top-[10%] block h-12 w-12 bg-warn/80 shadow-[0_0_30px_rgba(255,214,10,.4)]" />
-            <span className="absolute right-[7%] top-[9%] block h-10 w-10 bg-[#050806]" />
-          </div>
+          <NightSky />
 
-          <div className="relative flex items-end gap-3 px-6 pt-28 lg:gap-5 lg:px-10">
+          <div className="relative flex items-end gap-3 px-6 pt-32 lg:gap-5 lg:px-10">
             {PLACES.map((place) => (
               <SceneBuilding key={place.id} place={place} discovered={ids.includes(place.archiveId)} onNavigate={onNavigate} />
             ))}
           </div>
-          <div
-            aria-hidden="true"
-            className="mt-2 h-10 border-t-2 border-phosphor/60 bg-[#0a120c]"
-            style={{ backgroundImage: 'repeating-linear-gradient(90deg, rgba(57,255,20,.35) 0 24px, transparent 24px 56px)', backgroundSize: '100% 2px', backgroundRepeat: 'repeat-x', backgroundPosition: '0 50%' }}
-          />
+
+          {/* 인도 + 도로 */}
+          <div aria-hidden="true" className="relative">
+            <div className="h-2 border-t-2 border-phosphor/50 bg-[#0d2416]" />
+            <div
+              className="h-10 bg-[#050b07]"
+              style={{
+                backgroundImage: 'repeating-linear-gradient(90deg, rgba(61,255,127,.32) 0 26px, transparent 26px 60px)',
+                backgroundSize: '100% 2px',
+                backgroundRepeat: 'repeat-x',
+                backgroundPosition: '0 50%',
+              }}
+            />
+            <div className="pointer-events-none absolute inset-x-0 -top-16 h-16 bg-gradient-to-t from-[#3dff7f]/[0.06] to-transparent" />
+          </div>
         </section>
 
         {/* mobile: card list */}
         <section aria-label="인터넷 마을 장소 목록" className="flex-1 border-2 border-t-0 border-phosphor/50 bg-crt p-3 md:hidden">
+          <div className="relative -mx-3 -mt-3 mb-3 h-28 overflow-hidden border-b-2 border-phosphor/30">
+            <NightSky compact />
+            <p className="absolute bottom-2 left-3 font-pixel text-lg text-phosphor/90 [text-shadow:0_0_8px_rgba(61,255,127,.5)]">오늘 밤, 어디로 접속할까요?</p>
+          </div>
           <ul className="grid gap-3">
             {PLACES.map((place) => {
               const Icon = ICONS[place.id] ?? Home

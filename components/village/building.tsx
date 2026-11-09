@@ -1,12 +1,18 @@
 import type { BuildingShape, Place } from '@/lib/data/places'
 import { cn } from '@/lib/utils'
 
-export const ACCENTS: Record<Place['accent'], { text: string; border: string; bg: string; hex: string }> = {
-  phosphor: { text: 'text-phosphor', border: 'border-phosphor', bg: 'bg-phosphor', hex: 'var(--phosphor)' },
-  aqua: { text: 'text-aqua', border: 'border-aqua', bg: 'bg-aqua', hex: 'var(--aqua)' },
-  warn: { text: 'text-warn', border: 'border-warn', bg: 'bg-warn', hex: 'var(--warn)' },
-  error: { text: 'text-error', border: 'border-error', bg: 'bg-error', hex: 'var(--error)' },
-  'win-light': { text: 'text-win-light', border: 'border-win-light', bg: 'bg-win-light', hex: 'var(--win-light)' },
+export const ACCENTS: Record<Place['accent'], { text: string; border: string; bg: string; hex: string; hoverBg: string }> = {
+  phosphor: { text: 'text-phosphor', border: 'border-phosphor', bg: 'bg-phosphor', hex: 'var(--phosphor)', hoverBg: 'group-hover:bg-phosphor group-focus-visible:bg-phosphor' },
+  aqua: { text: 'text-aqua', border: 'border-aqua', bg: 'bg-aqua', hex: 'var(--aqua)', hoverBg: 'group-hover:bg-aqua group-focus-visible:bg-aqua' },
+  warn: { text: 'text-warn', border: 'border-warn', bg: 'bg-warn', hex: 'var(--warn)', hoverBg: 'group-hover:bg-warn group-focus-visible:bg-warn' },
+  error: { text: 'text-error', border: 'border-error', bg: 'bg-error', hex: 'var(--error)', hoverBg: 'group-hover:bg-error group-focus-visible:bg-error' },
+  'win-light': {
+    text: 'text-win-light',
+    border: 'border-win-light',
+    bg: 'bg-win-light',
+    hex: 'var(--win-light)',
+    hoverBg: 'group-hover:bg-win-light group-focus-visible:bg-win-light',
+  },
 }
 
 const HEIGHTS: Record<BuildingShape, string> = {
@@ -37,8 +43,13 @@ function Windows({ rows, cols, accent, seed }: { rows: number; cols: number; acc
         return (
           <span
             key={index}
-            className="block aspect-square"
-            style={{ background: lit ? accent : '#1a201c', opacity: lit ? 0.75 : 1 }}
+            className={cn('block aspect-square', lit && (index + seed) % 4 === 0 && 'window-flicker')}
+            style={{
+              background: lit ? accent : '#1a201c',
+              opacity: lit ? 0.8 : 1,
+              boxShadow: lit ? `0 0 6px color-mix(in oklab, ${accent} 60%, transparent)` : undefined,
+              animationDelay: `${(index * 1.3 + seed) % 7}s`,
+            }}
           />
         )
       })}
