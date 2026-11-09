@@ -32,6 +32,8 @@ export type HomepageStats = {
 export type MemoryPeriod = '2000-2005' | '2006-2010' | '2011-2015' | 'unknown'
 
 export const guestbookStore = createPersistentStore<GuestbookEntry[]>('inf:guestbook:v1', [])
+/** 일촌들 홈피 방명록 (홈피 주인 id → 방명록) */
+export const friendGuestbookStore = createPersistentStore<Record<string, GuestbookEntry[]>>('inf:friend-guestbook:v1', {})
 export const chatStore = createPersistentStore<ChatMessage[]>('inf:chat:v1', [])
 export const chatNicknameStore = createPersistentStore<string>('inf:chat-nick:v1', '')
 export const blogCommentStore = createPersistentStore<Record<string, BlogComment[]>>('inf:blog-comments:v1', {})

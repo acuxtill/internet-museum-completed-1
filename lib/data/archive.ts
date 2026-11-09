@@ -80,6 +80,15 @@ export const ARCHIVE_ITEMS: ArchiveItem[] = [
     route: '/homepage',
   },
   {
+    id: 'wave-surfing',
+    title: 'WAVE SURFING',
+    year: 2004,
+    category: 'homepage',
+    description: '일촌의 일촌을 타고 끝없이 남의 홈피를 구경하던 밤. 정신 차려보면 새벽 2시.',
+    hint: '홈피의 "일촌 파도타기"로 친구 홈피에 놀러 가보세요.',
+    route: '/homepage',
+  },
+  {
     id: 'memory-profile',
     title: 'MEMORY PROFILE',
     year: 2026,

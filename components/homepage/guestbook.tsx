@@ -2,9 +2,9 @@
 
 import { useState, type FormEvent } from 'react'
 import { discover } from '@/lib/archive-store'
-import { SEED_GUESTBOOK } from '@/lib/data/homepage'
+import type { OwnerId } from '@/lib/data/homepage'
 import { makeId, usePersistentStore } from '@/lib/persistent-store'
-import { guestbookStore } from '@/lib/stores'
+import { friendGuestbookStore, guestbookStore, type GuestbookEntry } from '@/lib/stores'
 
 function formatDate(iso: string) {
   const date = new Date(iso)
@@ -12,13 +12,20 @@ function formatDate(iso: string) {
   return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-export function Guestbook() {
-  const [entries, setEntries] = usePersistentStore(guestbookStore)
+export function Guestbook({ owner, seeds, onVisit }: { owner: OwnerId; seeds: GuestbookEntry[]; onVisit?: (name: string) => boolean }) {
+  // 하늘이 홈피는 기존 저장소를 그대로 쓰고, 일촌 홈피는 주인별로 따로 저장
+  const [mainEntries, setMainEntries] = usePersistentStore(guestbookStore)
+  const [friendEntries, setFriendEntries] = usePersistentStore(friendGuestbookStore)
+  const entries = owner === 'haneul' ? mainEntries : (friendEntries[owner] ?? [])
+  const setEntries = (update: (prev: GuestbookEntry[]) => GuestbookEntry[]) => {
+    if (owner === 'haneul') setMainEntries(update)
+    else setFriendEntries((prev) => ({ ...prev, [owner]: update(prev[owner] ?? []) }))
+  }
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
-  const all = [...entries].reverse().concat([...SEED_GUESTBOOK].reverse())
+  const all = [...entries].reverse().concat([...seeds].reverse())
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -81,7 +88,14 @@ export function Guestbook() {
             <li key={entry.id} className="border border-[#7aa5d6] bg-white">
               <div className="flex items-center justify-between gap-2 bg-[#e8f0fa] px-2 py-1 text-xs text-[#0a246a]">
                 <p>
-                  <span className="font-bold">No.{all.length - index}</span> {entry.name}
+                  <span className="font-bold">No.{all.length - index}</span>{' '}
+                  {onVisit && !own ? (
+                    <button type="button" onClick={() => onVisit(entry.name)} className="hover:underline" title={`${entry.name}님 홈피로 파도타기`}>
+                      {entry.name}
+                    </button>
+                  ) : (
+                    entry.name
+                  )}
                   {own && <span className="ml-1 text-[#c0392b]">(나)</span>}
                 </p>
                 <p className="flex items-center gap-2 text-[#555]">
