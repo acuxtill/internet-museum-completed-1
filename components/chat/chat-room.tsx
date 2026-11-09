@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Send, Trash2 } from 'lucide-react'
 import { discover, useDiscoverOnMount } from '@/lib/archive-store'
-import { CHAT_BOTS, SEED_CHAT, SLANG, SLANG_PATTERN, pickReply } from '@/lib/data/chat'
+import { CHAT_BOTS, IDLE_SCENES, SEED_CHAT, SLANG, SLANG_PATTERN, planReplies } from '@/lib/data/chat'
 import { makeId, usePersistentStore } from '@/lib/persistent-store'
 import { chatNicknameStore, chatStore, type ChatMessage } from '@/lib/stores'
 import { cn } from '@/lib/utils'
@@ -103,6 +103,44 @@ export function ChatRoom() {
     return () => pending.forEach((id) => window.clearTimeout(id))
   }, [])
 
+  const lastActivity = useRef(Date.now())
+  const busyUntil = useRef(0)
+
+  /** 봇 대사들을 순서대로 "입력 중..." → 메시지로 내보낸다. */
+  const playLines = (lines: { bot: string; text: string; delay: number }[]) => {
+    let at = Math.max(0, busyUntil.current - Date.now())
+    lines.forEach((line, index) => {
+      const start = at + (index === 0 ? 400 : 600)
+      at = start + line.delay
+      timers.current.push(window.setTimeout(() => setTyping(line.bot), start))
+      timers.current.push(
+        window.setTimeout(() => {
+          setTyping(null)
+          setMessages((prev) =>
+            [...prev, { id: makeId(), nickname: line.bot, text: line.text, createdAt: new Date().toISOString(), kind: 'bot' as const }].slice(-120),
+          )
+        }, at),
+      )
+    })
+    busyUntil.current = Date.now() + at
+  }
+
+  // 사용자가 한동안 조용하면 봇들끼리 수다를 떤다 (방문당 최대 3번)
+  useEffect(() => {
+    const order = [...IDLE_SCENES].sort(() => Math.random() - 0.5)
+    let played = 0
+    const id = window.setInterval(() => {
+      if (played >= 3 || document.hidden) return
+      if (Date.now() - lastActivity.current < 30000 || Date.now() < busyUntil.current) return
+      const scene = order[played % order.length]
+      played += 1
+      lastActivity.current = Date.now()
+      playLines(scene.map(([bot, text]) => ({ bot, text, delay: 900 + text.length * 60 })))
+    }, 5000)
+    return () => window.clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const send = (event?: FormEvent) => {
     event?.preventDefault()
     const nick = nickname.trim()
@@ -117,18 +155,9 @@ export function ChatRoom() {
     setMessages((prev) => [...prev, userMessage].slice(-120))
     setDraft('')
     discover('chat-message')
+    lastActivity.current = Date.now()
 
-    const seed = Math.floor(Math.random() * 1000)
-    const bot = CHAT_BOTS[seed % CHAT_BOTS.length]
-    timers.current.push(window.setTimeout(() => setTyping(bot), 500))
-    timers.current.push(
-      window.setTimeout(() => {
-        setTyping(null)
-        setMessages((prev) =>
-          [...prev, { id: makeId(), nickname: bot, text: pickReply(text, seed), createdAt: new Date().toISOString(), kind: 'bot' as const }].slice(-120),
-        )
-      }, 1400 + (seed % 900)),
-    )
+    playLines(planReplies(userMessage.text, userMessage.nickname, [...all, userMessage]))
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
