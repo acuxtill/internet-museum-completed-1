@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'PERSONAL HOMEPAGE — 404: INTERNET 
 
 export default function Page() {
   return (
-    <BrowserShell title="☆하늘빛소녀☆의 홈페이지">
+    <BrowserShell title="김하늘님의 미니홈피">
       <HomepageSimulation />
     </BrowserShell>
   )
