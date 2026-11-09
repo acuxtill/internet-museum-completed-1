@@ -44,6 +44,7 @@ const setState = (patch: Partial<PlayerState>) => {
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
+let analyser: AnalyserNode | null = null
 let noiseBuffer: AudioBuffer | null = null
 let schedulerId: number | null = null
 let tickerId: number | null = null
@@ -65,7 +66,11 @@ function ensureContext() {
   ctx = new AudioCtor()
   master = ctx.createGain()
   master.gain.value = state.volume * 0.25
-  master.connect(ctx.destination)
+  analyser = ctx.createAnalyser()
+  analyser.fftSize = 256
+  analyser.smoothingTimeConstant = 0.7
+  master.connect(analyser)
+  analyser.connect(ctx.destination)
   noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 0.1, ctx.sampleRate)
   const data = noiseBuffer.getChannelData(0)
   for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1
@@ -151,6 +156,11 @@ function startFrom(position: number) {
   setState({ playing: true, position: nextStep * data.stepDur })
 }
 
+/** 스펙트럼 표시용. 아직 소리를 한 번도 안 틀었으면 null */
+export function getAnalyser() {
+  return analyser
+}
+
 export const chiptune = {
   play(trackIndex?: number) {
     if (trackIndex !== undefined && trackIndex !== state.trackIndex) {
@@ -165,6 +175,10 @@ export const chiptune = {
     const position = currentPosition()
     stopTimers()
     setState({ playing: false, position })
+  },
+  stop() {
+    stopTimers()
+    setState({ playing: false, position: 0 })
   },
   toggle() {
     if (state.playing) chiptune.pause()
