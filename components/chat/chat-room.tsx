@@ -169,9 +169,11 @@ export function ChatRoom() {
   return (
     <div className="flex h-[calc(100dvh-10.5rem)] min-h-[480px] flex-col p-2 sm:h-[calc(100dvh-14rem)] sm:p-4">
       <div className="flex min-h-0 flex-1 flex-col border-2 border-phosphor/60 bg-black">
-        <div className="flex items-center justify-between border-b-2 border-dashed border-phosphor/60 px-3 py-2">
-          <h1 className="glow font-pixel text-3xl leading-none text-phosphor">{'== 자유 채팅방 =='}</h1>
-          <p className="font-pixel text-lg text-foreground/60">
+        <div className="flex items-center justify-between gap-2 border-b-2 border-dashed border-phosphor/60 px-3 py-2">
+          <h1 className="glow whitespace-nowrap font-pixel text-2xl leading-none text-phosphor sm:text-3xl">
+            <span className="hidden sm:inline">{'== '}</span>자유 채팅방<span className="hidden sm:inline">{' =='}</span>
+          </h1>
+          <p className="whitespace-nowrap font-pixel text-base text-foreground/60 sm:text-lg">
             방장: 철수 | {users.length}명
           </p>
         </div>

@@ -58,6 +58,15 @@ export function BrowserShell({ title, children, contentClassName }: BrowserShell
               <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="truncate">404 Explorer — {title}</span>
             </p>
+            <button
+              type="button"
+              onClick={() => setSettings({ fx: !settings.fx })}
+              aria-pressed={settings.fx}
+              className="grid h-8 w-8 shrink-0 place-items-center text-foreground/80 hover:text-warn sm:hidden"
+            >
+              {settings.fx ? <Zap className="h-4 w-4" aria-hidden="true" /> : <ZapOff className="h-4 w-4" aria-hidden="true" />}
+              <span className="sr-only">화면 효과 {settings.fx ? '끄기' : '켜기'}</span>
+            </button>
             <p className="hidden shrink-0 text-foreground/60 sm:block">
               ARCHIVE{' '}
               <span className="text-phosphor">
@@ -66,14 +75,14 @@ export function BrowserShell({ title, children, contentClassName }: BrowserShell
             </p>
           </div>
 
-          <nav aria-label="브라우저 도구 모음" className="flex flex-wrap items-center gap-1 bg-crt-2 px-2 py-1.5">
+          <nav aria-label="브라우저 도구 모음" className="flex flex-wrap items-center gap-0.5 bg-crt-2 px-1.5 py-1.5 sm:gap-1 sm:px-2">
             <button
               type="button"
               onClick={goBack}
-              className="flex min-h-10 items-center gap-1.5 border border-transparent px-2 font-pixel text-lg text-foreground/90 hover:border-phosphor hover:text-phosphor"
+              className="flex min-h-10 items-center gap-1 whitespace-nowrap border border-transparent px-1 font-pixel text-base text-foreground/90 hover:border-phosphor hover:text-phosphor min-[380px]:px-1.5 sm:gap-1.5 sm:px-2 sm:text-lg"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>뒤로</span>
+              <span className="sr-only min-[380px]:not-sr-only">뒤로</span>
             </button>
             {TOOLBAR_LINKS.map(({ href, label, icon: Icon }) => {
               const current = pathname === href
@@ -83,15 +92,20 @@ export function BrowserShell({ title, children, contentClassName }: BrowserShell
                   href={href}
                   aria-current={current ? 'page' : undefined}
                   className={cn(
-                    'flex min-h-10 items-center gap-1.5 border px-2 font-pixel text-lg',
+                    'flex min-h-10 items-center gap-1 whitespace-nowrap border px-1 font-pixel text-base min-[380px]:px-1.5 sm:gap-1.5 sm:px-2 sm:text-lg',
                     current
                       ? 'border-phosphor text-phosphor'
                       : 'border-transparent text-foreground/90 hover:border-phosphor hover:text-phosphor',
                   )}
                 >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                  <span className={cn(href === '/archive' && 'sr-only sm:not-sr-only')}>{label}</span>
-                  {href === '/archive' && <span className="text-phosphor sm:hidden">{count}</span>}
+                  <Icon className="hidden h-4 w-4 sm:block" aria-hidden="true" />
+                  <span>{label}</span>
+                  {href === '/archive' && (
+                    <span className="text-sm text-phosphor sm:hidden">
+                      <span className="sr-only">발견한 기록 </span>
+                      {count}
+                    </span>
+                  )}
                 </Link>
               )
             })}
@@ -99,7 +113,7 @@ export function BrowserShell({ title, children, contentClassName }: BrowserShell
               type="button"
               onClick={() => setSettings({ fx: !settings.fx })}
               aria-pressed={settings.fx}
-              className="ml-auto flex min-h-10 items-center gap-1.5 border border-transparent px-2 font-pixel text-lg text-foreground/80 hover:border-warn hover:text-warn"
+              className="ml-auto hidden min-h-10 items-center gap-1.5 whitespace-nowrap border border-transparent px-2 font-pixel text-lg text-foreground/80 hover:border-warn hover:text-warn sm:flex"
             >
               {settings.fx ? <Zap className="h-4 w-4" aria-hidden="true" /> : <ZapOff className="h-4 w-4" aria-hidden="true" />}
               <span>FX {settings.fx ? 'ON' : 'OFF'}</span>
