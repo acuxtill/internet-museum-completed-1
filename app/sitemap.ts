@@ -14,6 +14,7 @@ const STATIC_ROUTES = [
   '/memory',
   '/music',
   '/pc-communication',
+  '/privacy',
   '/timeline',
   '/ucc',
   '/village',

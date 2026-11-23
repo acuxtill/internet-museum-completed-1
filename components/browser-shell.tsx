@@ -149,7 +149,12 @@ export function BrowserShell({ title, children, contentClassName }: BrowserShell
             <span className="inline-block h-2 w-2 bg-phosphor" aria-hidden="true" />
             완료
           </p>
-          <p className="truncate">인터넷 | 56Kbps | 보호 모드: 해제</p>
+          <p className="flex min-w-0 items-center gap-3">
+            <Link href="/privacy" className="shrink-0 underline-offset-2 hover:text-phosphor hover:underline">
+              개인정보처리방침
+            </Link>
+            <span className="truncate">인터넷 | 56Kbps | 보호 모드: 해제</span>
+          </p>
         </footer>
       </div>
     </div>
