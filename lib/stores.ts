@@ -44,7 +44,14 @@ export const homepageStore = createPersistentStore<HomepageStats>('inf:homepage:
   mood: 'happy',
 })
 export const uccStore = createPersistentStore<string[]>('inf:ucc-recommend:v1', [])
-export const gameStore = createPersistentStore<{ typingBest: number | null; quizBest: number | null }>(
+export const gameStore = createPersistentStore<{
+  typingBest: number | null
+  quizBest: number | null
+  /** 아래 기록은 나중에 추가돼서 예전에 저장된 값에는 없을 수 있다 */
+  moleBest?: number | null
+  mineBest?: number | null
+  memoryBest?: number | null
+}>(
   'inf:games:v1',
   { typingBest: null, quizBest: null },
 )

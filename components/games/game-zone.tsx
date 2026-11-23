@@ -4,11 +4,17 @@ import { useState } from 'react'
 import { useDiscoverOnMount } from '@/lib/archive-store'
 import { cn } from '@/lib/utils'
 import { InternetQuiz } from './internet-quiz'
+import { MemoryMatch } from './memory-match'
+import { Minesweeper } from './minesweeper'
 import { TypingGame } from './typing-game'
+import { WhackAMole } from './whack-a-mole'
 
 const GAMES = [
   { id: 'typing', label: '타자 게임', year: '2002', Component: TypingGame },
   { id: 'quiz', label: '인터넷 퀴즈', year: '2005', Component: InternetQuiz },
+  { id: 'mole', label: '두더지 잡기', year: '2003', Component: WhackAMole },
+  { id: 'mines', label: '지뢰찾기', year: '2001', Component: Minesweeper },
+  { id: 'memory', label: '짝맞추기', year: '2004', Component: MemoryMatch },
 ] as const
 
 export function GameZone() {
@@ -24,7 +30,7 @@ export function GameZone() {
         <p className="mt-2 text-sm text-foreground/70">로딩바가 끝날 때까지 기다리던 플래시 게임의 추억. 이제는 바로 시작!</p>
       </div>
 
-      <div role="tablist" aria-label="게임 선택" className="mt-6 grid grid-cols-2 gap-2">
+      <div role="tablist" aria-label="게임 선택" className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5">
         {GAMES.map((game) => (
           <button
             key={game.id}
@@ -35,7 +41,7 @@ export function GameZone() {
             aria-controls={`panel-${game.id}`}
             onClick={() => setActive(game.id)}
             className={cn(
-              'min-h-14 border-2 px-3 font-pixel text-2xl transition-colors',
+              'min-h-14 border-2 px-2 font-pixel text-xl transition-colors last:col-span-2 sm:last:col-span-1',
               active === game.id ? 'border-phosphor bg-phosphor text-black' : 'border-[#3a443d] text-foreground/80 hover:border-phosphor hover:text-phosphor',
             )}
           >

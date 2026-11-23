@@ -1,10 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CircleHelp, RotateCcw } from 'lucide-react'
 import { PixelButton } from '@/components/pixel-button'
 import { discover } from '@/lib/archive-store'
-import { QUIZ } from '@/lib/data/games'
+import { QUIZ, QUIZ_ROUND, pickQuiz } from '@/lib/data/games'
 import { usePersistentStore } from '@/lib/persistent-store'
 import { gameStore } from '@/lib/stores'
 import { cn } from '@/lib/utils'
@@ -12,12 +12,16 @@ import { cn } from '@/lib/utils'
 const LETTERS = ['A', 'B', 'C', 'D']
 
 export function InternetQuiz() {
+  // 서버 렌더와 맞추기 위해 처음엔 고정 문제, 마운트 후 무작위로 다시 뽑는다
+  const [questions, setQuestions] = useState(() => QUIZ.slice(0, QUIZ_ROUND))
   const [index, setIndex] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
   const [score, setScore] = useState(0)
   const [done, setDone] = useState(false)
   const [games, setGames] = usePersistentStore(gameStore)
-  const question = QUIZ[index]
+  const question = questions[index]
+
+  useEffect(() => setQuestions(pickQuiz()), [])
 
   const pick = (choice: number) => {
     if (picked !== null) return
@@ -26,7 +30,7 @@ export function InternetQuiz() {
   }
 
   const next = () => {
-    if (index + 1 < QUIZ.length) {
+    if (index + 1 < questions.length) {
       setIndex(index + 1)
       setPicked(null)
       return
@@ -37,6 +41,7 @@ export function InternetQuiz() {
   }
 
   const restart = () => {
+    setQuestions(pickQuiz())
     setIndex(0)
     setPicked(null)
     setScore(0)
@@ -51,7 +56,7 @@ export function InternetQuiz() {
           인터넷 상식 퀴즈
         </h2>
         <p className="text-foreground/60">
-          BEST <span className="text-warn">{games.quizBest ?? '-'}</span>/{QUIZ.length}
+          BEST <span className="text-warn">{games.quizBest ?? '-'}</span>/{QUIZ_ROUND}
         </p>
       </div>
 
@@ -59,20 +64,20 @@ export function InternetQuiz() {
         <div className="py-8 text-center font-pixel" role="status">
           <p className="text-lg text-foreground/60">FINAL SCORE</p>
           <p className="glow text-6xl text-aqua">
-            {score} / {QUIZ.length}
+            {score} / {questions.length}
           </p>
           <p className="mt-3 text-2xl text-foreground">
-            {score === QUIZ.length ? '당신은 진정한 인터넷 원주민!' : score >= 4 ? '그 시절 인터넷 좀 해봤군요 ^^' : '이제부터 박물관을 탐험해보세요!'}
+            {score === questions.length ? '당신은 진정한 인터넷 원주민!' : score >= 4 ? '그 시절 인터넷 좀 해봤군요 ^^' : '이제부터 박물관을 탐험해보세요!'}
           </p>
           <PixelButton variant="aqua" className="mt-6" onClick={restart}>
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            다시 풀기
+            새 문제 풀기
           </PixelButton>
         </div>
       ) : (
         <div className="pt-5">
           <p className="font-pixel text-lg text-foreground/60">
-            Q{index + 1}. / {QUIZ.length} · SCORE {score}
+            Q{index + 1}. / {questions.length} · SCORE {score}
           </p>
           <p className="mt-1 text-lg leading-relaxed text-foreground">{question.question}</p>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -108,7 +113,7 @@ export function InternetQuiz() {
               </p>
               <p className="mt-1 text-sm leading-relaxed text-foreground/90">{question.explanation}</p>
               <PixelButton variant="warn" size="sm" className="mt-3" onClick={next}>
-                {index + 1 < QUIZ.length ? '다음 문제 ▶' : '결과 보기'}
+                {index + 1 < questions.length ? '다음 문제 ▶' : '결과 보기'}
               </PixelButton>
             </div>
           )}
