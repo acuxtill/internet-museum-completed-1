@@ -43,6 +43,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ko" className={`${vt323.variable} ${nanum.variable} bg-background`}>
       <head>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TXG9V8GW" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+          }}
+        />
         <meta name="naver-site-verification" content="09996bb9184e77fff63e1f48e5b5e5136fcea587" />
         <meta name="google-adsense-account" content="ca-pub-9727068237593187" />
         <script
