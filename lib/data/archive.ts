@@ -206,6 +206,15 @@ export const ARCHIVE_ITEMS: ArchiveItem[] = [
     route: '/games',
   },
   {
+    id: 'sichuan-puzzle',
+    title: 'SICHUAN PUZZLE',
+    year: 2002,
+    category: 'game',
+    description: '꺾임 두 번 안에 같은 패를 잇는 퍼즐 마작. 엄마 아빠도 같이 하던 그 게임.',
+    hint: '사천성 퍼즐의 패를 모두 지워보세요.',
+    route: '/games',
+  },
+  {
     id: 'mp3-player',
     title: 'MP3 PLAYER',
     year: 2003,

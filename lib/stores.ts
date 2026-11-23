@@ -51,6 +51,7 @@ export const gameStore = createPersistentStore<{
   moleBest?: number | null
   mineBest?: number | null
   memoryBest?: number | null
+  sichuanBest?: number | null
 }>(
   'inf:games:v1',
   { typingBest: null, quizBest: null },
