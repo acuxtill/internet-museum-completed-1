@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Archive, ArrowLeft, Clock, Globe, Home, Sparkles, Zap, ZapOff } from 'lucide-react'
 import { useArchive } from '@/lib/archive-store'
+import { FAMILY_SITES } from '@/lib/data/family-sites'
 import { useGlitchNavigate } from '@/lib/glitch'
 import { usePersistentStore } from '@/lib/persistent-store'
 import { settingsStore } from '@/lib/stores'
@@ -149,12 +150,30 @@ export function BrowserShell({ title, children, contentClassName }: BrowserShell
             <span className="inline-block h-2 w-2 bg-phosphor" aria-hidden="true" />
             완료
           </p>
-          <p className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <Link href="/privacy" className="shrink-0 underline-offset-2 hover:text-phosphor hover:underline">
               개인정보처리방침
             </Link>
+            {/* <details> keeps every link in the server HTML even while collapsed. */}
+            <details className="relative shrink-0">
+              <summary className="cursor-pointer list-none hover:text-phosphor">FAMILY SITE ▴</summary>
+              <ul className="absolute bottom-full right-0 z-20 mb-2 max-h-72 w-56 overflow-y-auto border-2 border-[#2b322d] bg-black p-2 text-base">
+                <li>
+                  <a href="/family" target="_blank" rel="noopener" className="block px-1 text-phosphor hover:underline">
+                    전체 보기 →
+                  </a>
+                </li>
+                {FAMILY_SITES.map((site) => (
+                  <li key={site.url}>
+                    <a href={site.url} target="_blank" rel="noopener noreferrer" className="block truncate px-1 hover:text-phosphor hover:underline">
+                      {site.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
             <span className="truncate">인터넷 | 56Kbps | 보호 모드: 해제</span>
-          </p>
+          </div>
         </footer>
       </div>
     </div>

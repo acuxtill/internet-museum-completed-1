@@ -9,6 +9,7 @@ const STATIC_ROUTES = [
   '/blog',
   '/chat',
   '/ending',
+  '/family',
   '/games',
   '/homepage',
   '/memory',
