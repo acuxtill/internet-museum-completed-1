@@ -15,6 +15,25 @@ export const ACCENTS: Record<Place['accent'], { text: string; border: string; bg
   },
 }
 
+/** 처음 온 사람에게 권하는 첫 목적지 (하늘이 쪽지와 같은 곳) */
+export const RECOMMENDED_PLACE = 'homepage'
+
+/** 그 시절 반짝이 GIF 같은 NEW! / ★추천★ 배지 */
+export function NewBadge({ recommended, className }: { recommended?: boolean; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'blink inline-block -rotate-6 border-2 px-1 font-pixel text-sm leading-tight shadow-[2px_2px_0_#000]',
+        recommended ? 'border-black bg-warn text-black' : 'border-black bg-error text-white',
+        className,
+      )}
+    >
+      {recommended ? '★추천★' : 'NEW!'}
+    </span>
+  )
+}
+
 const HEIGHTS: Record<BuildingShape, string> = {
   house: 'h-36 lg:h-44',
   tower: 'h-56 lg:h-72',
@@ -144,10 +163,12 @@ export function Building({ place, discovered }: { place: Place; discovered: bool
 
         <span className="mt-auto block h-6 w-5 border-2 border-b-0 border-foreground/40 bg-black lg:h-8 lg:w-6" />
 
-        {discovered && (
+        {discovered ? (
           <span className="absolute -right-2 -top-2 border border-phosphor bg-black px-1 font-pixel text-xs text-phosphor">
             ✓ VISITED
           </span>
+        ) : (
+          <NewBadge recommended={place.id === RECOMMENDED_PLACE} className="absolute -right-3 -top-3" />
         )}
       </div>
     </div>

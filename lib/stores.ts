@@ -58,4 +58,6 @@ export const gameStore = createPersistentStore<{
 )
 export const memoryStore = createPersistentStore<MemoryPeriod | null>('inf:memory:v1', null)
 export const settingsStore = createPersistentStore<{ fx: boolean }>('inf:settings:v1', { fx: true })
+/** 첫 방문 안내 쪽지를 닫았는지 */
+export const welcomeNoteStore = createPersistentStore<boolean>('inf:welcome-note:v1', false)
 export const endingStore = createPersistentStore<{ seen: boolean }>('inf:ending:v1', { seen: false })

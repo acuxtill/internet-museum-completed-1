@@ -8,9 +8,10 @@ import { useArchive } from '@/lib/archive-store'
 import { PLACES, type Place } from '@/lib/data/places'
 import { useGlitchNavigate } from '@/lib/glitch'
 import { cn } from '@/lib/utils'
-import { ACCENTS, Building } from './building'
+import { ACCENTS, Building, NewBadge, RECOMMENDED_PLACE } from './building'
 import { NightSky } from './night-sky'
 import { VillageSides } from './village-sides'
+import { WelcomeNote } from './welcome-note'
 
 const ICONS: Record<string, typeof Home> = {
   homepage: Home,
@@ -37,7 +38,7 @@ function SceneBuilding({ place, discovered, onNavigate }: { place: Place; discov
     <Link
       href={place.href}
       onClick={(event) => onNavigate(event, place.href)}
-      aria-label={`${place.label} — ${place.tagline} (${place.years})${discovered ? ', 방문함' : ''}`}
+      aria-label={`${place.label} — ${place.tagline} (${place.years})${discovered ? ', 방문함' : place.id === RECOMMENDED_PLACE ? ', 추천, 새 장소' : ', 새 장소'}`}
       className="group relative flex min-w-0 flex-1 flex-col items-center outline-none"
     >
       <div
@@ -154,12 +155,15 @@ export function InternetVillage() {
                       <Icon className="h-6 w-6" aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className={cn('block font-pixel text-2xl leading-none', accent.text)}>{place.label}</span>
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className={cn('font-pixel text-2xl leading-none', accent.text)}>{place.label}</span>
+                        {!discovered && <NewBadge recommended={place.id === RECOMMENDED_PLACE} className="text-xs" />}
+                      </span>
                       <span className="mt-1 block text-sm text-foreground">{`"${place.tagline}"`}</span>
                       <span className="block font-pixel text-base text-foreground/60">{place.years}</span>
                     </span>
                     {discovered && <span className="shrink-0 font-pixel text-base text-phosphor">✓</span>}
-                    <span className="sr-only">{discovered ? '방문함' : '미방문'}</span>
+                    <span className="sr-only">{discovered ? '방문함' : place.id === RECOMMENDED_PLACE ? '추천, 새 장소' : '새 장소'}</span>
                   </Link>
                 </li>
               )
@@ -180,6 +184,7 @@ export function InternetVillage() {
           )}
         </nav>
       </div>
+      <WelcomeNote />
     </div>
   )
 }
