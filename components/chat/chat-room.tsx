@@ -207,6 +207,8 @@ export function ChatRoom() {
                 value={nickname}
                 onChange={(event) => setNickname(event.target.value)}
                 maxLength={12}
+                autoComplete="nickname"
+                enterKeyHint="next"
                 placeholder="____________"
                 className="min-h-11 w-full min-w-0 border border-[#3a443d] bg-crt px-2 font-mono text-sm text-phosphor outline-none focus:border-phosphor"
               />
@@ -222,6 +224,7 @@ export function ChatRoom() {
                 onKeyDown={onKeyDown}
                 maxLength={200}
                 autoComplete="off"
+                enterKeyHint="send"
                 placeholder="메시지: ㅎㅇ 님들 뭐함?"
                 className="min-h-11 w-full min-w-0 border border-[#3a443d] bg-crt px-2 font-mono text-sm text-foreground outline-none focus:border-phosphor"
               />

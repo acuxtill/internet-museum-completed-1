@@ -44,10 +44,10 @@ function BlogFrame({ children }: { children: ReactNode }) {
             </div>
             <div>
               <p className="border-b border-[#b9ab8c] pb-1 text-xs font-bold text-[#5b8c3a]">RECENT POSTS</p>
-              <ul className="mt-1 space-y-1">
+              <ul className="mt-1 md:space-y-1">
                 {[...BLOG_POSTS].reverse().map((post) => (
                   <li key={post.slug}>
-                    <Link href={`/blog/${post.slug}`} className="hover:text-[#2f4a1d] hover:underline">
+                    <Link href={`/blog/${post.slug}`} className="inline-block py-1.5 hover:text-[#2f4a1d] hover:underline md:py-0">
                       {post.title}
                     </Link>
                   </li>

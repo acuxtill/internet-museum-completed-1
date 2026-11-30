@@ -85,7 +85,7 @@ export function InternetVillage() {
       <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-3 py-4 sm:px-6 sm:py-6">
         <header className="flex flex-col gap-4 border-2 border-phosphor/50 bg-crt p-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-pixel text-lg tracking-[0.3em] text-phosphor/70">404: INTERNET NOT FOUND</p>
+            <p className="font-pixel text-base tracking-[0.15em] text-phosphor/70 sm:text-lg sm:tracking-[0.3em]">404: INTERNET NOT FOUND</p>
             <h1 className="glow font-pixel text-5xl leading-none text-phosphor sm:text-6xl">INTERNET VILLAGE</h1>
             <p className="mt-2 text-sm text-foreground/80">
               인터넷은 사라지지 않았지만, 우리가 사용하던 인터넷은 사라졌다. 건물을 눌러 기억을 발굴하세요..

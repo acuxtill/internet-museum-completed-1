@@ -152,6 +152,9 @@ export function TypingGame() {
             }}
             onKeyDown={onKeyDown}
             autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            enterKeyHint={index + 1 === sentences.length ? 'done' : 'next'}
             spellCheck={false}
             className="mt-5 min-h-12 w-full border-2 border-phosphor/60 bg-crt px-3 font-mono text-lg text-foreground outline-none focus:border-phosphor"
             placeholder="여기에 입력하세요"

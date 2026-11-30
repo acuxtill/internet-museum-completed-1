@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { Flag, RotateCcw } from 'lucide-react'
 import { PixelButton } from '@/components/pixel-button'
 import { discover } from '@/lib/archive-store'
@@ -68,6 +68,8 @@ export function Minesweeper() {
   const [startedAt, setStartedAt] = useState(0)
   const [seconds, setSeconds] = useState(0)
   const [games, setGames] = usePersistentStore(gameStore)
+  // 휴대폰: 칸을 길게 누르면 깃발 (iOS는 길게 눌러도 오른쪽 클릭이 안 생긴다)
+  const press = useRef<{ timer: number | null; fired: boolean; touch: boolean }>({ timer: null, fired: false, touch: false })
 
   useEffect(() => {
     if (status !== 'playing') return
@@ -95,7 +97,8 @@ export function Minesweeper() {
 
     let current = board
     if (status === 'idle') {
-      current = plantMines(index)
+      // 첫 클릭 전에 꽂아둔 깃발은 그대로 둔다
+      current = plantMines(index).map((cell, i) => ({ ...cell, flag: board[i].flag }))
       setStartedAt(Date.now())
       setStatus('playing')
     }
@@ -119,7 +122,36 @@ export function Minesweeper() {
 
   const onContextMenu = (event: MouseEvent, index: number) => {
     event.preventDefault()
+    // 안드로이드는 길게 누르면 contextmenu도 보내므로, 터치일 땐 타이머 쪽에서만 처리
+    if (press.current.touch) return
     toggleFlag(index)
+  }
+
+  const cancelPress = () => {
+    if (press.current.timer !== null) window.clearTimeout(press.current.timer)
+    press.current.timer = null
+  }
+
+  const onPointerDown = (event: PointerEvent, index: number) => {
+    press.current.touch = event.pointerType !== 'mouse'
+    press.current.fired = false
+    if (!press.current.touch) return
+    cancelPress()
+    press.current.timer = window.setTimeout(() => {
+      press.current.timer = null
+      press.current.fired = true
+      toggleFlag(index)
+      navigator.vibrate?.(15)
+    }, 420)
+  }
+
+  const onCellClick = (index: number) => {
+    // 길게 눌러 깃발을 꽂은 직후 따라오는 클릭은 무시
+    if (press.current.fired) {
+      press.current.fired = false
+      return
+    }
+    open(index)
   }
 
   const face = status === 'lost' ? '😵' : status === 'won' ? '😎' : '🙂'
@@ -136,7 +168,7 @@ export function Minesweeper() {
         </p>
       </div>
       <p className="mt-2 text-sm text-foreground/70">
-        9×9 칸에 지뢰 10개. 숫자는 주변 8칸의 지뢰 수예요. 깃발은 오른쪽 클릭, 휴대폰에서는 깃발 모드로 꽂으세요.
+        9×9 칸에 지뢰 10개. 숫자는 주변 8칸의 지뢰 수예요. 깃발은 오른쪽 클릭, 휴대폰에서는 칸을 길게 누르거나 깃발 모드로 꽂으세요.
       </p>
 
       <div className="mx-auto mt-4 w-fit win-bevel bg-win p-2 font-mono text-black">
@@ -158,13 +190,17 @@ export function Minesweeper() {
               <button
                 key={i}
                 type="button"
-                onClick={() => open(i)}
+                onClick={() => onCellClick(i)}
+                onPointerDown={(event) => onPointerDown(event, i)}
+                onPointerUp={cancelPress}
+                onPointerLeave={cancelPress}
+                onPointerCancel={cancelPress}
                 onContextMenu={(event) => onContextMenu(event, i)}
                 aria-label={
                   shown ? (cell.mine ? '지뢰' : cell.near ? `주변 지뢰 ${cell.near}개` : '빈 칸') : cell.flag ? '깃발 꽂힌 칸' : '닫힌 칸'
                 }
                 className={cn(
-                  'grid h-8 w-8 select-none place-items-center text-lg font-bold leading-none sm:h-9 sm:w-9',
+                  'grid h-8 w-8 select-none place-items-center text-lg font-bold leading-none [-webkit-touch-callout:none] sm:h-9 sm:w-9',
                   shown ? 'border border-[#7b7b7b]/60 bg-[#c0c0c0]' : 'win-bevel bg-win active:win-inset',
                   shown && cell.mine && 'bg-error',
                   shown && !cell.mine && NUMBER_COLORS[cell.near],

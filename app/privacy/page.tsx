@@ -41,7 +41,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
 export default function Page() {
   return (
     <BrowserShell title="개인정보처리방침">
-      <article className="mx-auto max-w-3xl px-4 py-8 text-foreground/85 sm:px-6">
+      <article className="mx-auto max-w-3xl px-4 py-8 text-foreground/85 [overflow-wrap:anywhere] sm:px-6">
         <h1 className="font-pixel text-3xl text-phosphor">개인정보처리방침</h1>
         <p className="mt-3 leading-7">
           404: INTERNET NOT FOUND(이하 &quot;사이트&quot;)는 회원가입 없이 이용하는 사이트이며, 방문자의 이름·연락처 등 개인정보를 직접 받지 않습니다.

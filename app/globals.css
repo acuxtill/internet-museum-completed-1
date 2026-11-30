@@ -86,6 +86,22 @@
   }
   html {
     background: var(--background);
+    /* 가로로 돌렸을 때 iOS가 글자를 멋대로 키우지 않도록 */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* 빠르게 두 번 탭해도 화면이 확대되지 않게 (버튼 반응도 빨라짐) */
+  a,
+  button,
+  summary,
+  input,
+  select,
+  textarea,
+  label {
+    touch-action: manipulation;
   }
   body {
     @apply bg-background text-foreground font-mono;
@@ -118,6 +134,17 @@
   ::selection {
     background: var(--phosphor);
     color: #021006;
+  }
+}
+
+/* ---------- Touch devices ---------- */
+/* iOS Safari는 16px보다 작은 입력창을 누르면 화면을 확대해 버린다.
+   레이어 밖에 둬서 Tailwind의 text-xs/text-sm보다 우선한다. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type='range']):not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
 

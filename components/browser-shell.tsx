@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { Archive, ArrowLeft, Clock, Globe, Home, Sparkles, Zap, ZapOff } from 'lucide-react'
+import { Archive, ArrowLeft, ArrowUp, Clock, Globe, Home, Sparkles, Zap, ZapOff } from 'lucide-react'
 import { useArchive } from '@/lib/archive-store'
 import { FAMILY_SITES } from '@/lib/data/family-sites'
 import { useGlitchNavigate } from '@/lib/glitch'
@@ -33,6 +33,15 @@ export function BrowserShell({ title, children, contentClassName }: BrowserShell
   const { count, total } = useArchive()
   const [settings, setSettings] = usePersistentStore(settingsStore)
   const [address, setAddress] = useState(`${HOST}${pathname}`)
+  const [showTop, setShowTop] = useState(false)
+
+  // 긴 페이지에서 한참 내려가면 '맨 위로' 버튼을 띄운다 (휴대폰에서 특히 유용)
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > window.innerHeight * 1.2)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     setAddress(`${HOST}${pathname}`)
@@ -80,7 +89,7 @@ export function BrowserShell({ title, children, contentClassName }: BrowserShell
             <button
               type="button"
               onClick={goBack}
-              className="flex min-h-10 items-center gap-1 whitespace-nowrap border border-transparent px-1 font-pixel text-base text-foreground/90 hover:border-phosphor hover:text-phosphor min-[380px]:px-1.5 sm:gap-1.5 sm:px-2 sm:text-lg"
+              className="flex min-h-10 min-w-8 items-center justify-center gap-1 whitespace-nowrap border border-transparent px-1 font-pixel text-base text-foreground/90 hover:border-phosphor hover:text-phosphor min-[380px]:px-1.5 sm:gap-1.5 sm:px-2 sm:text-lg"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span className="sr-only min-[380px]:not-sr-only">뒤로</span>
@@ -132,6 +141,10 @@ export function BrowserShell({ title, children, contentClassName }: BrowserShell
               onChange={(event) => setAddress(event.target.value)}
               spellCheck={false}
               autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              inputMode="url"
+              enterKeyHint="go"
               className="min-h-9 w-full min-w-0 border border-[#3a443d] bg-black px-2 font-mono text-sm text-aqua outline-none focus:border-aqua"
             />
             <button
@@ -146,7 +159,7 @@ export function BrowserShell({ title, children, contentClassName }: BrowserShell
         <main className={cn('flex-1', contentClassName)}>{children}</main>
 
         <footer className="flex items-center justify-between gap-2 border-t-2 border-[#2b322d] bg-black px-3 py-1 font-pixel text-base text-foreground/60">
-          <p className="flex items-center gap-2">
+          <p className="flex shrink-0 items-center gap-2 whitespace-nowrap">
             <span className="inline-block h-2 w-2 bg-phosphor" aria-hidden="true" />
             완료
           </p>
@@ -172,10 +185,21 @@ export function BrowserShell({ title, children, contentClassName }: BrowserShell
                 ))}
               </ul>
             </details>
-            <span className="truncate">인터넷 | 56Kbps | 보호 모드: 해제</span>
+            <span className="hidden truncate md:inline">인터넷 | 56Kbps | 보호 모드: 해제</span>
           </div>
         </footer>
       </div>
+
+      {showTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-[80] grid h-12 w-12 place-items-center border-2 border-phosphor bg-black/90 text-phosphor shadow-[3px_3px_0_#000] active:bg-phosphor active:text-black md:h-11 md:w-11 md:hover:bg-phosphor md:hover:text-black"
+        >
+          <ArrowUp className="h-5 w-5" aria-hidden="true" />
+          <span className="sr-only">맨 위로</span>
+        </button>
+      )}
     </div>
   )
 }

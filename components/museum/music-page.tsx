@@ -183,7 +183,7 @@ export function MusicPage() {
       <header className="mb-5">
         <p className="font-pixel text-lg text-win-light">MP3 PLAYER / 128MB</p>
         <h1 className="font-pixel text-5xl leading-none text-phosphor">MUSIC</h1>
-        <p className="mt-1 text-sm text-foreground/60">이 박물관의 음악은 모두 브라우저가 직접 연주하는 창작곡입니다. 재생목록을 더블클릭해 보세요.</p>
+        <p className="mt-1 text-sm text-foreground/60">이 박물관의 음악은 모두 브라우저가 직접 연주하는 창작곡입니다. 재생목록을 더블클릭(휴대폰은 터치)해 보세요.</p>
       </header>
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -203,7 +203,7 @@ export function MusicPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="overflow-hidden whitespace-nowrap border border-[#3dff7f]/25 bg-[#03140a] px-1.5 py-0.5 font-pixel text-lg leading-tight">
-                    <span className={cn('inline-block', player.playing && 'marquee')}>{title}</span>
+                    <span className={cn('inline-block', player.playing ? 'marquee' : 'max-w-full truncate align-bottom')}>{title}</span>
                   </div>
                   <p className="mt-1 flex flex-wrap gap-x-3 font-pixel text-sm leading-tight text-[#3dff7f]/75">
                     <span>128 kbps</span>
@@ -308,13 +308,17 @@ export function MusicPage() {
                   <li key={item.id}>
                     <button
                       type="button"
-                      onClick={() => setSelected(index)}
+                      onClick={() => {
+                        setSelected(index)
+                        // 터치 화면에서는 더블클릭이 어려우니 한 번 터치로 바로 재생
+                        if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) playIndex(index)
+                      }}
                       onDoubleClick={() => playIndex(index)}
                       onKeyDown={(event) => onRowKey(event, index)}
                       aria-current={current ? 'true' : undefined}
                       aria-label={`${index + 1}. ${item.title} - ${item.artist}, ${formatTime(trackLengthSeconds(item))}${current ? ', 지금 곡' : ''}. 더블클릭 또는 Enter로 재생`}
                       className={cn(
-                        'flex w-full items-center gap-1.5 px-1.5 py-[3px] text-left outline-none',
+                        'flex w-full items-center gap-1.5 px-1.5 py-2 text-left text-sm outline-none md:py-[3px] md:text-xs',
                         isSelected ? 'bg-[#0a246a] text-white' : current ? 'text-[#0a246a]' : 'text-black hover:bg-[#e8eef6]',
                         current && 'font-bold',
                       )}
@@ -332,17 +336,17 @@ export function MusicPage() {
               })}
             </ol>
           </div>
-          <div className="flex items-center gap-1 p-1 text-[11px]">
-            <button type="button" onClick={() => setNotice('용량이 부족합니다. (128MB 중 127.9MB 사용)')} className="win-bevel bg-win px-2 py-0.5 active:win-inset">
+          <div className="flex flex-wrap items-center gap-1 p-1 text-xs md:text-[11px]">
+            <button type="button" onClick={() => setNotice('용량이 부족합니다. (128MB 중 127.9MB 사용)')} className="win-bevel min-h-9 bg-win px-2 py-0.5 active:win-inset md:min-h-0">
               + 추가
             </button>
-            <button type="button" onClick={() => setNotice('이 노래들은 지울 수 없어요. 너무 소중해서..')} className="win-bevel bg-win px-2 py-0.5 active:win-inset">
+            <button type="button" onClick={() => setNotice('이 노래들은 지울 수 없어요. 너무 소중해서..')} className="win-bevel min-h-9 bg-win px-2 py-0.5 active:win-inset md:min-h-0">
               - 삭제
             </button>
             <button
               type="button"
               onClick={() => playIndex(selected)}
-              className="win-bevel bg-win px-2 py-0.5 active:win-inset"
+              className="win-bevel min-h-9 bg-win px-2 py-0.5 active:win-inset md:min-h-0"
             >
               ▶ 선택곡 재생
             </button>

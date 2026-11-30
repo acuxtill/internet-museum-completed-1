@@ -113,7 +113,7 @@ export function BootScreen() {
             type="button"
             onClick={enter}
             disabled={!ready}
-            className="mt-6 min-h-16 w-full max-w-xs border-2 border-phosphor px-10 text-4xl tracking-[0.3em] transition-colors enabled:hover:bg-phosphor enabled:hover:text-black disabled:border-phosphor/30 disabled:text-phosphor/30 sm:w-auto"
+            className="mt-6 min-h-16 w-full max-w-xs whitespace-nowrap border-2 border-phosphor px-4 text-3xl tracking-[0.2em] transition-colors min-[380px]:text-4xl sm:px-10 sm:tracking-[0.3em] enabled:hover:bg-phosphor enabled:hover:text-black disabled:border-phosphor/30 disabled:text-phosphor/30 sm:w-auto"
           >
             {leaving ? 'LOADING' : ready ? '[ ENTER ]' : '[ WAIT ]'}
           </button>
