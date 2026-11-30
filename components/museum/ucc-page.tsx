@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Heart, Pause, Play, RotateCcw, Square, Wifi } from 'lucide-react'
 import { discover, useDiscoverOnMount } from '@/lib/archive-store'
 import { usePersistentStore } from '@/lib/persistent-store'
@@ -23,7 +23,7 @@ type Video = {
   seconds: number
   desc: string
   scene: Scene
-  /** Never actually plays — stuck buffering, like the old days. */
+  /** 그 시절처럼 한참 버퍼링한 뒤에야 재생된다. */
   buffering?: boolean
 }
 
@@ -101,7 +101,7 @@ const drawCat: Scene = (ctx, t) => {
 
 const drawDance: Scene = (ctx, t) => {
   const r = painter(ctx)
-  const beat = Math.floor(t * 2.5)
+  const beat = Math.floor(Math.max(0, t) * 2.5)
   r('#1a1030', 0, 0, W, H)
   // banner
   r('#c0392b', 40, 4, 80, 12)
@@ -163,22 +163,43 @@ const drawDance: Scene = (ctx, t) => {
   if (t % 12 > 8) caption(ctx, '(선생님 표정 주목)')
 }
 
-const drawLab: Scene = (ctx) => {
+const drawLab: Scene = (ctx, t) => {
   const r = painter(ctx)
   r('#3d4a3f', 0, 0, W, H)
   r('#5d6b5f', 0, 0, W, 20)
+  // 뒤쪽 문 + 복도를 지나가는 선생님 실루엣
+  r('#4a3a2a', 128, 4, 22, 16)
+  const walk = (t * 9) % 60
+  if (walk < 22) {
+    const tx = 128 + walk
+    r('#1c1c1c', tx, 7, 4, 4)
+    r('#1c1c1c', tx - 1, 11, 6, 9)
+  }
   for (let row = 0; row < 2; row += 1) {
     for (let col = 0; col < 5; col += 1) {
       const x = 8 + col * 30 + row * 6
       const y = 26 + row * 28
+      const i = row * 5 + col
       r('#cfc8b8', x, y, 22, 16)
-      r('#203a5a', x + 2, y + 2, 18, 11)
+      // 몇몇 모니터는 몰래 게임 중 (깜빡깜빡)
+      const gaming = (i === 2 || i === 6) && Math.floor(t * 3 + i) % 2 === 0
+      r(gaming ? '#2f7a3a' : '#203a5a', x + 2, y + 2, 18, 11)
       r('#8a7a62', x - 4, y + 18, 30, 4)
+      // 학생 뒤통수 (선생님이 지나가면 다 같이 고개를 숙인다)
+      const duck = walk < 22 ? 3 : 0
+      r('#151515', x + 7, y + 13 + duck, 8, 6)
     }
   }
-  // blurry, low-quality overlay
+  // 흐릿한 저화질 느낌
   ctx.fillStyle = 'rgba(20,20,20,0.45)'
   ctx.fillRect(0, 0, W, H)
+  // 녹화 중 표시
+  if (Math.floor(t * 2) % 2 === 0) r('#ff3b3b', 6, 5, 4, 4)
+  ctx.fillStyle = '#ffffff'
+  ctx.font = '6px monospace'
+  ctx.textBaseline = 'top'
+  ctx.fillText('REC', 12, 4)
+  if (walk < 22) caption(ctx, '(쉿!! 선생님 온다)')
 }
 
 const VIDEOS: Video[] = [
@@ -208,7 +229,8 @@ function VideoPlayer({ video, onStop }: { video: Video; onStop: () => void }) {
     let raf = 0
     let last = performance.now()
     const loop = (now: number) => {
-      timeRef.current = Math.min(video.seconds, timeRef.current + (now - last) / 1000)
+      // rAF 시각이 effect에서 잰 시각보다 살짝 이를 수 있어서 음수가 되지 않게 막는다
+      timeRef.current = Math.min(video.seconds, timeRef.current + Math.max(0, now - last) / 1000)
       last = now
       setTime(timeRef.current)
       if (timeRef.current < video.seconds) raf = requestAnimationFrame(loop)
@@ -261,38 +283,64 @@ function VideoPlayer({ video, onStop }: { video: Video; onStop: () => void }) {
   )
 }
 
-function BufferingPlayer({ video, onStop }: { video: Video; onStop: () => void }) {
+/** 버퍼링 시간표: 74%까지 차오르다 한동안 멈추고, 다시 차올라 100%가 되면 재생 */
+const STALL_FROM = 4
+const STALL_UNTIL = 7.5
+const BUFFER_DONE = 9.5
+
+function bufferPercent(elapsed: number) {
+  if (elapsed < STALL_FROM) return Math.floor((elapsed / STALL_FROM) * 74)
+  if (elapsed < STALL_UNTIL) return 74
+  return Math.min(100, Math.floor(74 + ((elapsed - STALL_UNTIL) / (BUFFER_DONE - STALL_UNTIL)) * 26))
+}
+
+function BufferingPlayer({ video, onStop, onReady }: { video: Video; onStop: () => void; onReady: () => void }) {
   const [elapsed, setElapsed] = useState(0)
   const canvasRef = useCanvasScene(video.scene, 0)
   useEffect(() => {
     const id = window.setInterval(() => setElapsed((e) => e + 0.5), 500)
     return () => window.clearInterval(id)
   }, [])
-  const pct = Math.min(74, Math.floor(elapsed * 9))
-  const stuck = pct >= 74 && elapsed > 12
-  const retries = 1 + Math.floor(elapsed / 6)
+  const pct = bufferPercent(elapsed)
+  const stalled = elapsed >= STALL_FROM && elapsed < STALL_UNTIL
+  const retries = 1 + Math.floor(elapsed / 3)
+
+  useEffect(() => {
+    if (pct < 100) return
+    const id = window.setTimeout(onReady, 400)
+    return () => window.clearTimeout(id)
+  }, [pct, onReady])
 
   return (
     <div className="absolute inset-0">
       <canvas ref={canvasRef} width={W} height={H} className="h-full w-full blur-[1px]" style={{ imageRendering: 'pixelated' }} />
       <div className="noise pointer-events-none absolute inset-0 opacity-20" />
-      <div className="absolute inset-0 grid place-items-center">
+      <div className="absolute inset-0 grid place-items-center p-2">
         <div className="text-center">
-          <Wifi className="mx-auto h-10 w-10 animate-pulse text-aqua" />
-          <p className="mt-2 font-pixel text-2xl text-aqua">BUFFERING... {pct}%</p>
-          <div className="mx-auto mt-2 h-2 w-56 bg-foreground/20">
+          <Wifi className="mx-auto h-8 w-8 animate-pulse text-aqua sm:h-10 sm:w-10" />
+          <p className="mt-2 font-pixel text-xl text-aqua sm:text-2xl">{pct >= 100 ? '재생 준비 완료!' : `BUFFERING... ${pct}%`}</p>
+          <div className="mx-auto mt-2 h-2 w-40 bg-foreground/20 sm:w-56">
             <div className="h-full bg-aqua transition-all" style={{ width: `${pct}%` }} />
           </div>
           <p className="mt-2 font-pixel text-sm text-foreground/70">
-            {stuck ? '인터넷 연결 상태를 확인하세요. (F5 눌러보기?)' : `버퍼링 ${retries}번째...`}
+            {stalled ? '56K 모뎀이 열심히 받는 중... 조금만 기다려 주세요' : `버퍼링 ${retries}번째...`}
           </p>
-          <button onClick={onStop} className="mt-3 border border-aqua/60 px-3 py-1 font-pixel text-sm text-aqua hover:bg-aqua hover:text-black">
-            포기하기
-          </button>
+          {pct < 100 && (
+            <button onClick={onStop} className="mt-3 border border-aqua/60 px-3 py-1 font-pixel text-sm text-aqua hover:bg-aqua hover:text-black">
+              포기하기
+            </button>
+          )}
         </div>
       </div>
     </div>
   )
+}
+
+/** 버퍼링을 다 견디면 진짜로 재생된다 */
+function BufferThenPlay({ video, onStop }: { video: Video; onStop: () => void }) {
+  const [ready, setReady] = useState(false)
+  const markReady = useCallback(() => setReady(true), [])
+  return ready ? <VideoPlayer video={video} onStop={onStop} /> : <BufferingPlayer video={video} onStop={onStop} onReady={markReady} />
 }
 
 export function UccPage() {
@@ -308,7 +356,7 @@ export function UccPage() {
       <header className="border-2 border-aqua/60 bg-black p-5">
         <p className="font-pixel text-lg text-aqua">UCC TV / 240p</p>
         <h1 className="font-pixel text-5xl text-phosphor">USER CREATED CONTENT</h1>
-        <p className="mt-2 text-sm text-foreground/70">재생 버튼을 누르면 그 시절 240p 영상이 재생됩니다. 물론 버퍼링이 걸리는 영상도 있어요.</p>
+        <p className="mt-2 text-sm text-foreground/70">재생 버튼을 누르면 그 시절 240p 영상이 재생됩니다. 물론 한참 버퍼링이 걸리는 영상도 있어요.</p>
       </header>
       <div className="mt-5 space-y-4">
         {VIDEOS.map((video) => {
@@ -320,7 +368,7 @@ export function UccPage() {
               <div className="relative aspect-video overflow-hidden border-2 border-aqua/40 bg-black">
                 {isPlaying ? (
                   video.buffering ? (
-                    <BufferingPlayer video={video} onStop={stop} />
+                    <BufferThenPlay video={video} onStop={stop} />
                   ) : (
                     <VideoPlayer video={video} onStop={stop} />
                   )
