@@ -72,7 +72,7 @@ function GuestbookWindow({ onClose }: { onClose: () => void }) {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
-  const messageRef = useRef<HTMLInputElement>(null)
+  const messageRef = useRef<HTMLTextAreaElement>(null)
   const shownName = name || profile.name
 
   useEffect(() => {
@@ -96,83 +96,106 @@ function GuestbookWindow({ onClose }: { onClose: () => void }) {
       id="village-guestbook"
       role="dialog"
       aria-label="모두의 방명록"
-      className="toast-in absolute inset-x-0 top-full z-30 font-sans sm:left-auto sm:right-0 sm:w-[24rem]"
+      className="toast-in absolute inset-x-0 top-full z-30 font-sans sm:left-auto sm:right-0 sm:w-[38rem] lg:w-[44rem]"
     >
-      <div className="win-bevel bg-win p-[3px] text-black shadow-[4px_4px_0_rgba(0,0,0,.6)]">
-        <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-[#000080] to-[#1084d0] px-1.5 py-[3px] text-white">
-          <p className="truncate text-[12px] font-bold">모두의 방명록</p>
-          <button type="button" onClick={onClose} aria-label="방명록 닫기" className="win-bevel grid h-5 w-5 shrink-0 place-items-center bg-win text-[11px] font-bold text-black active:win-inset">
-            ×
-          </button>
+      <div className="win-bevel bg-win p-[3px] text-black shadow-[6px_6px_0_rgba(0,0,0,.6)]">
+        {/* 제목 표시줄 */}
+        <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-[#000080] to-[#1084d0] px-2 py-1 text-white">
+          <p className="flex min-w-0 items-center gap-2 text-[14px] font-bold">
+            <PixelAvatar value={profile.avatar} className="h-5 w-5 shrink-0" />
+            <span className="truncate">모두의 방명록 - 인터넷 마을</span>
+          </p>
+          <span className="flex shrink-0 gap-0.5">
+            <span aria-hidden="true" className="win-bevel grid h-6 w-6 place-items-center bg-win text-[12px] font-bold text-black">
+              _
+            </span>
+            <span aria-hidden="true" className="win-bevel grid h-6 w-6 place-items-center bg-win text-[12px] font-bold text-black">
+              □
+            </span>
+            <button type="button" onClick={onClose} aria-label="방명록 닫기" className="win-bevel ml-1 grid h-6 w-6 place-items-center bg-win text-[13px] font-bold text-black active:win-inset">
+              ×
+            </button>
+          </span>
         </div>
 
-        <ul className="win-inset m-1 max-h-52 space-y-1 overflow-y-auto bg-white p-1 text-[12px]" aria-label="최근 방명록">
-          {entries.length === 0 && <li className="px-1 py-3 text-center text-[#808080]">아직 글이 없어요. 첫 글을 남겨 주세요!</li>}
-          {entries.slice(0, 20).map((entry) => (
-            <li key={entry.id} className="flex gap-1.5 border-b border-dotted border-[#c0c0c0] pb-1 last:border-0">
-              <Face entry={entry} className="mt-0.5 h-7 w-7 shrink-0 border border-[#c0c0c0]" />
+        {/* 안내 줄 */}
+        <p className="flex items-center justify-between gap-2 px-2 pt-1.5 text-[13px]">
+          <span>
+            ♡ 마을에 다녀간 사람들 <span className="text-[#000080]">({entries.length})</span>
+          </span>
+          <span className="text-[12px] text-[#606060]">{online ? '다른 방문자에게도 보여요' : '지금은 내 브라우저에만 저장돼요'}</span>
+        </p>
+
+        {/* 글 목록 */}
+        <ul
+          className="win-inset m-1.5 h-[clamp(10rem,calc(100dvh-30rem),28rem)] space-y-1.5 overflow-y-auto bg-white p-2 sm:h-[clamp(11rem,calc(100dvh-27rem),30rem)]"
+          aria-label="방명록 글 목록"
+        >
+          {entries.length === 0 && <li className="grid h-full place-items-center text-[14px] text-[#808080]">아직 글이 없어요. 첫 글을 남겨 주세요!</li>}
+          {entries.slice(0, 60).map((entry) => (
+            <li key={entry.id} className="flex gap-2.5 border-b border-dotted border-[#c0c0c0] pb-1.5 last:border-0">
+              <Face entry={entry} className="mt-0.5 h-10 w-10 shrink-0 border border-[#c0c0c0]" />
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1 text-[11px] text-[#000080]">
-                  <LevelBadge level={entry.level} className="h-3.5 w-3.5 shrink-0" />
+                <p className="flex items-center gap-1.5 text-[13px] text-[#000080]">
+                  <LevelBadge level={entry.level} className="h-4 w-4 shrink-0" />
                   <span className="truncate font-bold">{entry.name}</span>
                   {isMine(entry) && <span className="shrink-0 text-[#c0392b]">(나)</span>}
-                  <span className="ml-auto shrink-0 text-[10px] text-[#808080]">{ago(entry.createdAt)}</span>
+                  <span className="ml-auto shrink-0 text-[12px] text-[#808080]">{ago(entry.createdAt)}</span>
                   {isMine(entry) && (
                     <button
                       type="button"
                       onClick={async () => setError((await deleteGuestbook(entry)) ?? '')}
-                      className="shrink-0 text-[10px] text-[#c0392b] underline"
+                      className="min-h-6 shrink-0 px-1 text-[12px] text-[#c0392b] underline"
                       aria-label={`${entry.name}님의 방명록 삭제`}
                     >
                       삭제
                     </button>
                   )}
                 </p>
-                <p className="whitespace-pre-wrap break-words leading-snug">{entry.message}</p>
+                <p className="mt-0.5 whitespace-pre-wrap break-words text-[14px] leading-relaxed">{entry.message}</p>
               </div>
             </li>
           ))}
         </ul>
 
-        <form onSubmit={submit} className="space-y-1 px-1 pb-1" aria-label="방명록 쓰기">
-          <div className="flex items-center gap-1">
-            <Link href="/archive" title="캐릭터 꾸미기" className="shrink-0">
-              <PixelAvatar value={profile.avatar} className="h-8 w-8 border border-[#808080]" title="내 픽셀 캐릭터 (누르면 꾸미기)" />
-            </Link>
+        {/* 쓰기 */}
+        <form onSubmit={submit} className="flex gap-2 px-1.5 pb-1.5" aria-label="방명록 쓰기">
+          <Link href="/archive" title="캐릭터 꾸미기" className="flex shrink-0 flex-col items-center gap-0.5 text-[11px] text-[#000080]">
+            <PixelAvatar value={profile.avatar} className="h-14 w-14 border border-[#808080]" title="내 픽셀 캐릭터 (누르면 꾸미기)" />
+            <span className="underline underline-offset-2">꾸미기</span>
+          </Link>
+          <div className="min-w-0 flex-1 space-y-1">
             <input
               value={shownName}
               onChange={(event) => setName(event.target.value)}
               maxLength={16}
               placeholder="닉네임"
               aria-label="닉네임"
-              className="win-inset h-8 w-24 min-w-0 bg-white px-1.5 text-[12px] outline-none"
+              className="win-inset h-8 w-40 max-w-full bg-white px-2 text-[13px] outline-none"
             />
-            <input
+            <textarea
               ref={messageRef}
               value={message}
               onChange={(event) => setMessage(event.target.value)}
               maxLength={200}
-              placeholder="한마디 남기기~"
+              rows={2}
+              placeholder="마을에 한마디 남기기~"
               aria-label="방명록 내용"
-              className="win-inset h-8 min-w-0 flex-1 bg-white px-1.5 text-[12px] outline-none"
+              className="win-inset block w-full resize-none bg-white px-2 py-1 text-[14px] outline-none"
             />
-            <button type="submit" disabled={sending} className="win-bevel h-8 shrink-0 bg-win px-2 text-[12px] active:win-inset disabled:text-[#808080]">
-              {sending ? '..' : '남기기'}
-            </button>
+            <p role="alert" className="min-h-4 text-[12px] text-[#c0392b]">
+              {error}
+            </p>
           </div>
-          <p className="flex items-center justify-between gap-2 text-[11px]">
-            <span role="alert" className={error ? 'text-[#c0392b]' : 'text-[#606060]'}>
-              {error || (online ? '다른 방문자에게도 보여요' : '')}
-            </span>
-            <Link href="/archive" className="shrink-0 text-[#000080] underline underline-offset-2">
-              캐릭터 꾸미기 →
-            </Link>
-          </p>
+          <button type="submit" disabled={sending} className="win-bevel min-h-10 self-end bg-win px-4 text-[14px] font-bold outline outline-1 outline-black active:win-inset disabled:text-[#808080] sm:mb-5">
+            {sending ? '보내는 중..' : '남기기'}
+          </button>
         </form>
       </div>
     </section>
   )
 }
+
 
 /** 넓은 화면 오른쪽: 메신저 아래 작은 방명록 창 (누르면 전광판 쪽 방명록 창이 열린다) */
 export function GuestbookSide() {
