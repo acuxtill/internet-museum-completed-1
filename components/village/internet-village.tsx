@@ -16,6 +16,7 @@ import { memoryStore } from '@/lib/stores'
 import { cn } from '@/lib/utils'
 import { ACCENTS, Building, NewBadge } from './building'
 import { NightSky } from './night-sky'
+import { GuestbookTicker } from './village-guestbook'
 import { VillageSides } from './village-sides'
 import { WelcomeNote } from './welcome-note'
 
@@ -172,11 +173,8 @@ export function InternetVillage() {
           </div>
         </header>
 
-        <div className="overflow-hidden border-x-2 border-phosphor/50 bg-black py-1 font-pixel text-lg text-aqua" aria-hidden="true">
-          <p className="marquee">
-            {'★ 현재 접속자 1,024명 ★ 오늘의 인기 방제: "심심한 사람 들어와" ★ 新 플래시 게임 업데이트 ★ 도토리 2배 이벤트 진행중 ★ 일촌 신청이 3건 있습니다 ★'}
-          </p>
-        </div>
+        {/* 전광판: 모두의 방명록 + [✎ 방명록] */}
+        <GuestbookTicker />
 
         {/* desktop: village scene */}
         <section

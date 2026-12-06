@@ -1,5 +1,6 @@
 import { avatarPixels } from '@/lib/avatar'
 import { RANKS } from '@/lib/data/ranks'
+export { levelOf } from '@/lib/data/ranks'
 import { cn } from '@/lib/utils'
 import { PixelBadge } from './pixel-badge'
 
@@ -23,10 +24,3 @@ export function LevelBadge({ level, className }: { level?: number; className?: s
   return <PixelBadge rank={rank} className={className} title={`${rank.level} ${rank.item} 배지`} />
 }
 
-export function levelOf(count: number) {
-  let level = 0
-  RANKS.forEach((rank, i) => {
-    if (count >= rank.min) level = i + 1
-  })
-  return level
-}

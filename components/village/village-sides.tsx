@@ -5,11 +5,12 @@ import { Archive, Disc3, Globe, Home, Monitor, type LucideIcon } from 'lucide-re
 import { useArchive } from '@/lib/archive-store'
 import { useGlitchNavigate } from '@/lib/glitch'
 import { cn } from '@/lib/utils'
+import { GuestbookSide } from './village-guestbook'
 
 /**
  * 넓은 화면에서 마을 양옆의 빈 공간을 채우는 2000년대 데스크톱 소품들.
  * 왼쪽: 바탕화면 아이콘
- * 오른쪽: 메신저 친구 목록
+ * 오른쪽: 메신저 친구 목록 + 모두의 방명록
  * (마을의 기록 수집에 집중하도록 움직이는 배너·검색어·투표는 뺐다)
  * 1400px보다 좁으면 숨긴다.
  */
@@ -27,6 +28,7 @@ export function VillageSides() {
         className="fixed inset-y-0 right-0 z-10 hidden w-[calc((100vw-72rem)/2)] flex-col items-center gap-5 overflow-y-auto px-3 py-6 [scrollbar-width:none] min-[1400px]:flex"
       >
         <Messenger />
+        <GuestbookSide />
       </aside>
     </>
   )

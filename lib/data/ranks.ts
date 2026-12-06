@@ -163,3 +163,8 @@ export function spritePixels(sprite: string[], locked = false) {
   })
   return pixels
 }
+
+/** 기록 수 → 레벨 번호 (RANKS 순번 + 1, 아직 배지가 없으면 0). 방명록 글에 함께 저장한다 */
+export function levelOf(count: number) {
+  return RANKS.filter((rank) => count >= rank.min).length
+}
