@@ -3,7 +3,7 @@ import { AVATAR_MAX } from '@/lib/avatar'
 import { RANKS } from '@/lib/data/ranks'
 
 /**
- * 모두의 방명록 (하늘이 홈피 방명록에 다른 방문자 글이 함께 보인다).
+ * 모두의 방명록 (마을 화면의 [✎ 방명록]. 미니홈피 방명록과는 별개).
  * 저장소: Upstash Redis REST API. Vercel에서 Upstash(Redis)를 연결하면 생기는
  * KV_REST_API_URL / KV_REST_API_TOKEN (또는 UPSTASH_REDIS_REST_URL / _TOKEN) 환경 변수를 쓴다.
  * 환경 변수가 없으면 { enabled: false }를 돌려주고, 화면은 예전처럼 내 브라우저에만 저장한다.

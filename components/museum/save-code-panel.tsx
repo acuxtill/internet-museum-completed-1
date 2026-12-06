@@ -36,7 +36,7 @@ export function SaveCodePanel() {
     const data = decodeSave(input)
     if (!data) {
       setPending(null)
-      setError('코드가 맞지 않아요. 12글자를 다시 확인해 주세요.')
+      setError('코드가 맞지 않아요. 한 글자씩 다시 확인해 주세요.')
       return
     }
     setError('')
@@ -65,7 +65,7 @@ export function SaveCodePanel() {
         다른 기기에서 이 코드를 넣으면 지금 기록({count}개)과 배지, 픽셀 캐릭터를 그대로 이어서 할 수 있어요.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <output className="glow border border-phosphor/50 bg-black px-3 py-1 text-3xl tracking-[0.15em] text-phosphor" aria-label="내 이어하기 코드">
+        <output className="glow border border-phosphor/50 bg-black px-3 py-1 text-2xl tracking-[0.12em] sm:text-3xl text-phosphor" aria-label="내 이어하기 코드">
           {code}
         </output>
         <button type="button" onClick={copy} className="min-h-10 border border-phosphor px-3 text-lg text-phosphor hover:bg-phosphor hover:text-black">
@@ -80,11 +80,11 @@ export function SaveCodePanel() {
         <input
           id="load-code"
           value={input}
-          onChange={(event) => setInput(event.target.value.toUpperCase().slice(0, 16))}
-          placeholder="XXXX-XXXX-XXXX"
+          onChange={(event) => setInput(event.target.value.toUpperCase().slice(0, 20))}
+          placeholder="XXXXX-XXXXX-XXXXX"
           autoComplete="off"
           spellCheck={false}
-          className="min-h-10 w-52 border border-foreground/30 bg-black px-2 text-xl tracking-[0.1em] text-foreground outline-none focus:border-phosphor"
+          className="min-h-10 w-60 max-w-full border border-foreground/30 bg-black px-2 text-xl tracking-[0.1em] text-foreground outline-none focus:border-phosphor"
         />
         <button type="submit" className="min-h-10 border border-aqua px-3 text-lg text-aqua hover:bg-aqua hover:text-black">
           이어하기

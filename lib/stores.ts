@@ -1,3 +1,4 @@
+import { DEFAULT_AVATAR, fromLegacyAvatar } from './avatar'
 import { createPersistentStore } from './persistent-store'
 import { BOOT_SEEN_KEY } from './site'
 
@@ -69,7 +70,21 @@ export const endingStore = createPersistentStore<{ seen: boolean }>('inf:ending:
 /** 부팅(접속) 연출을 한 번 끝까지 봤는지. 본 사람은 다음부터 바로 마을로 간다 (/?boot 로 다시 볼 수 있음) */
 export const bootSeenStore = createPersistentStore<boolean>(BOOT_SEEN_KEY, false)
 
-/** 방명록에 쓰는 내 닉네임 + 픽셀 캐릭터 (lib/avatar 숫자, 기본: 갈색 머리·하늘색 배경) */
-export const profileStore = createPersistentStore<{ name: string; avatar: number }>('inf:profile:v1', { name: '', avatar: 1028 })
+/** 마을 방명록에 쓰는 내 닉네임 + 픽셀 캐릭터 (lib/avatar 숫자) */
+export const profileStore = createPersistentStore<{ name: string; avatar: number }>('inf:profile:v2', { name: '', avatar: DEFAULT_AVATAR })
+
+// 캐릭터 선택지가 늘기 전(v1)에 꾸민 캐릭터를 한 번 옮겨 온다
+if (typeof window !== 'undefined') {
+  try {
+    const old = window.localStorage.getItem('inf:profile:v1')
+    if (old && !window.localStorage.getItem('inf:profile:v2')) {
+      const parsed = JSON.parse(old) as { name?: string; avatar?: number }
+      window.localStorage.setItem('inf:profile:v2', JSON.stringify({ name: parsed.name ?? '', avatar: fromLegacyAvatar(Number(parsed.avatar) || 0) }))
+    }
+    window.localStorage.removeItem('inf:profile:v1')
+  } catch {}
+}
+/** 마을 화면의 모두의 방명록: 서버가 꺼져 있을 때 내 브라우저에만 남는 글 */
+export const villageGuestbookStore = createPersistentStore<GuestbookEntry[]>('inf:village-guestbook:v1', [])
 /** 모두의 방명록에서 내가 쓴 글을 지울 때 쓰는 열쇠와 내 글 id. 기록을 초기화해도 남긴다 */
 export const sharedGuestbookStore = createPersistentStore<{ token: string; mine: string[] }>('inf:shared-guestbook:v1', { token: '', mine: [] })

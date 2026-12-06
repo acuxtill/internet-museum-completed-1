@@ -119,7 +119,7 @@ export function BootReadme() {
               {'>'} 내 기록은 어디에?
             </h3>
             <p className="mt-3">
-              채팅, 댓글, 게임 점수, 발견한 기록은 내 브라우저(localStorage)에만 저장됩니다. 하늘이 미니홈피의 &quot;모두의 방명록&quot;에 남긴 글만
+              미니홈피 방명록, 채팅, 댓글, 게임 점수, 발견한 기록은 내 브라우저(localStorage)에만 저장됩니다. 마을 화면의 &quot;모두의 방명록&quot;에 남긴 글만
               다른 방문자에게도 보이도록 서버에 저장됩니다. 다른 기기에서 이어 하려면 YOUR ARCHIVE의 이어하기 코드(SAVE CODE)를 쓰세요. 자세한 내용은{' '}
               <Link href="/privacy" className="text-phosphor underline underline-offset-4">
                 개인정보처리방침

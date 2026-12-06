@@ -1,15 +1,14 @@
 'use client'
 
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import { archiveStore, discover } from './archive-store'
-import { SEED_GUESTBOOK } from './data/homepage'
+import { archiveStore } from './archive-store'
 import { levelOf } from './data/ranks'
 import { makeId, usePersistentStore } from './persistent-store'
-import { guestbookStore, profileStore, sharedGuestbookStore, type GuestbookEntry } from './stores'
+import { profileStore, sharedGuestbookStore, villageGuestbookStore, type GuestbookEntry } from './stores'
 
 /**
- * 하늘이 홈피의 "모두의 방명록" 데이터를 마을 화면과 미니홈피가 함께 쓴다.
- * 서버(/api/guestbook)가 켜져 있으면 다른 방문자 글까지, 꺼져 있으면 내 브라우저 글 + 예전 손님 글만.
+ * 마을(메인) 화면의 "모두의 방명록". 미니홈피 방명록과는 따로 간다.
+ * 서버(/api/guestbook)가 켜져 있으면 다른 방문자 글까지, 꺼져 있으면 내 브라우저에 남긴 글만.
  */
 
 type Shared = { status: 'idle' | 'loading' | 'on' | 'off'; entries: GuestbookEntry[]; loadedAt: number }
@@ -72,16 +71,15 @@ export async function postGuestbook(name: string, message: string): Promise<stri
       return '방명록 서버에 연결하지 못했어요. 잠시 후 다시 남겨 주세요.'
     }
   } else {
-    guestbookStore.set((prev) => [...prev, { id: makeId(), name: trimmedName, message: trimmedMessage, createdAt: new Date().toISOString(), ...extra }])
+    villageGuestbookStore.set((prev) => [...prev, { id: makeId(), name: trimmedName, message: trimmedMessage, createdAt: new Date().toISOString(), ...extra }])
   }
-  discover('guestbook-post')
   return null
 }
 
 /** 내 글 지우기. 실패하면 문구 */
 export async function deleteGuestbook(entry: GuestbookEntry): Promise<string | null> {
-  if (guestbookStore.get().some((item) => item.id === entry.id)) {
-    guestbookStore.set((prev) => prev.filter((item) => item.id !== entry.id))
+  if (villageGuestbookStore.get().some((item) => item.id === entry.id)) {
+    villageGuestbookStore.set((prev) => prev.filter((item) => item.id !== entry.id))
     return null
   }
   try {
@@ -99,10 +97,10 @@ export async function deleteGuestbook(entry: GuestbookEntry): Promise<string | n
   }
 }
 
-/** 최신 글부터: 다른 방문자 글(서버) + 내 브라우저 글, 그 뒤에 예전 손님 글 */
+/** 최신 글부터: 다른 방문자 글(서버) + 내 브라우저 글 */
 export function useGuestbookFeed() {
   const state = useSyncExternalStore(subscribe, () => shared, () => SERVER)
-  const [local] = usePersistentStore(guestbookStore)
+  const [local] = usePersistentStore(villageGuestbookStore)
   const [keyring] = usePersistentStore(sharedGuestbookStore)
   useEffect(load, [])
 
@@ -111,7 +109,6 @@ export function useGuestbookFeed() {
     const mine = new Set([...keyring.mine, ...localIds])
     const entries = [...local, ...(state.status === 'on' ? state.entries : [])]
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .concat([...SEED_GUESTBOOK].reverse())
     return { status: state.status, online: state.status === 'on', entries, isMine: (entry: GuestbookEntry) => mine.has(entry.id) }
   }, [state, local, keyring])
 }

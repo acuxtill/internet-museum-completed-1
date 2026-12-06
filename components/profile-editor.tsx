@@ -1,6 +1,6 @@
 'use client'
 
-import { AVATAR_PARTS, decodeAvatar, encodeAvatar, isColorPart, randomAvatar, type AvatarPart } from '@/lib/avatar'
+import { AVATAR_PARTS, decodeAvatar, encodeAvatar, randomAvatar, type AvatarPart } from '@/lib/avatar'
 import { usePersistentStore } from '@/lib/persistent-store'
 import { profileStore } from '@/lib/stores'
 import { cn } from '@/lib/utils'
@@ -45,8 +45,8 @@ export function ProfileEditor({ className, showName = true }: { className?: stri
           {AVATAR_PARTS.map((part) => (
             <div key={part.id} className="flex items-center gap-2" role="group" aria-label={part.label}>
               <span className="w-12 shrink-0">{part.label}</span>
-              {isColorPart(part.id) ? (
-                <span className="flex gap-1">
+              {part.color ? (
+                <span className="flex flex-wrap gap-1">
                   {part.options.map((color, i) => (
                     <button
                       key={color}
@@ -65,7 +65,7 @@ export function ProfileEditor({ className, showName = true }: { className?: stri
                   <button
                     type="button"
                     aria-label={`이전 ${part.label}`}
-                    onClick={() => change(part.id, (avatar[part.id] + 3) % 4)}
+                    onClick={() => change(part.id, (avatar[part.id] + part.options.length - 1) % part.options.length)}
                     className="win-bevel h-7 w-7 bg-win active:win-inset"
                   >
                     ◀
@@ -76,7 +76,7 @@ export function ProfileEditor({ className, showName = true }: { className?: stri
                   <button
                     type="button"
                     aria-label={`다음 ${part.label}`}
-                    onClick={() => change(part.id, (avatar[part.id] + 1) % 4)}
+                    onClick={() => change(part.id, (avatar[part.id] + 1) % part.options.length)}
                     className="win-bevel h-7 w-7 bg-win active:win-inset"
                   >
                     ▶

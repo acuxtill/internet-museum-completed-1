@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { cn } from '@/lib/utils'
 
 /** 화면 효과 설정, 픽셀 프로필, 모두의 방명록 열쇠는 남기고 체험 기록(inf:*)만 지운다 */
-const KEEP = new Set(['inf:settings:v1', 'inf:profile:v1', 'inf:shared-guestbook:v1'])
+const KEEP = new Set(['inf:settings:v1', 'inf:profile:v2', 'inf:shared-guestbook:v1'])
 
 function wipeRecords() {
   try {

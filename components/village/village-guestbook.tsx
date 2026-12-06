@@ -11,12 +11,12 @@ import { cn } from '@/lib/utils'
 
 /**
  * 마을(메인) 화면의 모두의 방명록.
- *  - GuestbookTicker: 마을 위 전광판에 최근 방명록이 흘러가고, 오른쪽 [✎ 방명록]으로 창을 연다
+ *  - GuestbookTicker: 마을 위 전광판(원래 문구 그대로) 오른쪽 [✎ 방명록]으로 창을 연다
  *  - GuestbookSide: 아주 넓은 화면의 오른쪽 메신저 아래 작은 창
  */
 
 const OPEN_EVENT = 'inf:open-guestbook'
-const PROMO = '★ 현재 접속자 1,024명 ★ 오늘의 인기 방제: "심심한 사람 들어와" ★ 新 플래시 게임 업데이트 ★ 도토리 2배 이벤트 진행중 ★'
+const PROMO = '★ 현재 접속자 1,024명 ★ 오늘의 인기 방제: "심심한 사람 들어와" ★ 新 플래시 게임 업데이트 ★ 도토리 2배 이벤트 진행중 ★ 일촌 신청이 3건 있습니다 ★'
 
 function Face({ entry, className }: { entry: GuestbookEntry; className?: string }) {
   return <PixelAvatar value={entry.avatar ?? avatarFromName(entry.name)} className={className} title={`${entry.name}님의 캐릭터`} />
@@ -33,10 +33,7 @@ function ago(iso: string) {
 }
 
 export function GuestbookTicker() {
-  const { entries } = useGuestbookFeed()
   const [open, setOpen] = useState(false)
-  const latest = entries.slice(0, 8)
-  const length = latest.reduce((sum, e) => sum + e.name.length + Math.min(e.message.length, 40) + 6, PROMO.length)
 
   useEffect(() => {
     const show = () => setOpen(true)
@@ -48,19 +45,7 @@ export function GuestbookTicker() {
     <div className="relative">
       <div className="flex border-x-2 border-phosphor/50 bg-black font-pixel text-lg text-aqua">
         <div className="min-w-0 flex-1 overflow-hidden py-1" aria-hidden="true">
-          <p className="marquee hover:[animation-play-state:paused]" style={{ animationDuration: `${Math.max(16, Math.round(length * 0.22))}s` }}>
-            <span className="text-warn">♡ 모두의 방명록 ♡</span>
-            {latest.map((entry) => (
-              <span key={entry.id} className="ml-6 inline-flex items-center gap-1 align-middle">
-                <Face entry={entry} className="inline-block h-4 w-4" />
-                <LevelBadge level={entry.level} className="inline-block h-4 w-4" />
-                <span className="text-foreground">{entry.name}</span>
-                <span className="text-foreground/40">:</span>
-                <span>{entry.message.length > 40 ? `${entry.message.slice(0, 40)}…` : entry.message.replace(/\n/g, ' ')}</span>
-              </span>
-            ))}
-            <span className="ml-6">{PROMO}</span>
-          </p>
+          <p className="marquee">{PROMO}</p>
         </div>
         <button
           type="button"
@@ -115,13 +100,14 @@ function GuestbookWindow({ onClose }: { onClose: () => void }) {
     >
       <div className="win-bevel bg-win p-[3px] text-black shadow-[4px_4px_0_rgba(0,0,0,.6)]">
         <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-[#000080] to-[#1084d0] px-1.5 py-[3px] text-white">
-          <p className="truncate text-[12px] font-bold">모두의 방명록 - 하늘이네 홈피</p>
+          <p className="truncate text-[12px] font-bold">모두의 방명록</p>
           <button type="button" onClick={onClose} aria-label="방명록 닫기" className="win-bevel grid h-5 w-5 shrink-0 place-items-center bg-win text-[11px] font-bold text-black active:win-inset">
             ×
           </button>
         </div>
 
         <ul className="win-inset m-1 max-h-52 space-y-1 overflow-y-auto bg-white p-1 text-[12px]" aria-label="최근 방명록">
+          {entries.length === 0 && <li className="px-1 py-3 text-center text-[#808080]">아직 글이 없어요. 첫 글을 남겨 주세요!</li>}
           {entries.slice(0, 20).map((entry) => (
             <li key={entry.id} className="flex gap-1.5 border-b border-dotted border-[#c0c0c0] pb-1 last:border-0">
               <Face entry={entry} className="mt-0.5 h-7 w-7 shrink-0 border border-[#c0c0c0]" />
@@ -178,8 +164,8 @@ function GuestbookWindow({ onClose }: { onClose: () => void }) {
             <span role="alert" className={error ? 'text-[#c0392b]' : 'text-[#606060]'}>
               {error || (online ? '다른 방문자에게도 보여요' : '')}
             </span>
-            <Link href="/homepage" className="shrink-0 text-[#000080] underline underline-offset-2">
-              홈피에서 크게 보기 →
+            <Link href="/archive" className="shrink-0 text-[#000080] underline underline-offset-2">
+              캐릭터 꾸미기 →
             </Link>
           </p>
         </form>
@@ -196,6 +182,7 @@ export function GuestbookSide() {
       <p className="bg-gradient-to-r from-[#0a246a] to-[#3a6ea5] px-1.5 py-0.5 text-[11px] font-bold text-white">방명록</p>
       <div className="p-1.5">
         <ul className="win-inset space-y-1 bg-white p-1">
+          {entries.length === 0 && <li className="py-2 text-center text-[10px] text-[#808080]">첫 글을 남겨 주세요!</li>}
           {entries.slice(0, 4).map((entry) => (
             <li key={entry.id} className="flex gap-1 text-[11px]">
               <Face entry={entry} className="h-5 w-5 shrink-0" />
