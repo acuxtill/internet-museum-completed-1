@@ -74,7 +74,7 @@ function Windows({ rows, cols, accent, seed }: { rows: number; cols: number; acc
   )
 }
 
-export function Building({ place, discovered, recommended, progress }: { place: Place; discovered: boolean; recommended?: boolean; progress?: string }) {
+export function Building({ place, recommended }: { place: Place; recommended?: boolean }) {
   const accent = ACCENTS[place.accent]
   const { shape } = place
   const seed = place.id.length
@@ -161,15 +161,8 @@ export function Building({ place, discovered, recommended, progress }: { place: 
 
         <span className="mt-auto block h-6 w-5 border-2 border-b-0 border-foreground/40 bg-black big:h-8 big:w-6" />
 
-        {recommended ? (
-          <NewBadge recommended className="absolute -right-3 -top-3" />
-        ) : discovered ? (
-          <span className="absolute -right-2 -top-2 border border-phosphor bg-black px-1 font-pixel text-xs text-phosphor">
-            ✓ {progress ?? 'VISITED'}
-          </span>
-        ) : (
-          <NewBadge className="absolute -right-3 -top-3" />
-        )}
+        {/* 배지는 '다음 목적지' 하나만. 모은 기록 수는 건물 아래 간판에 적는다. */}
+        {recommended && <NewBadge recommended className="absolute -right-3 -top-3" />}
       </div>
     </div>
   )

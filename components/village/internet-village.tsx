@@ -80,7 +80,7 @@ function SceneBuilding({
         className="relative w-full max-w-[150px] transition-[transform,filter] duration-300 [filter:drop-shadow(0_0_0_transparent)] group-hover:-translate-y-1.5 group-hover:[filter:drop-shadow(0_0_14px_var(--glow))] group-focus-visible:-translate-y-1.5 group-focus-visible:[filter:drop-shadow(0_0_14px_var(--glow))]"
         style={{ '--glow': `color-mix(in oklab, ${accent.hex} 55%, transparent)` } as CSSProperties}
       >
-        <Building place={place} discovered={discovered} recommended={recommended} progress={`${progress.got}/${progress.total}`} />
+        <Building place={place} recommended={recommended} />
       </div>
       {/* 건물 앞 바닥에 번지는 불빛 */}
       <span
@@ -95,6 +95,15 @@ function SceneBuilding({
         )}
       >
         {place.label}
+        <span
+          aria-hidden="true"
+          className={cn(
+            'block text-center text-sm group-hover:text-black group-focus-visible:text-black',
+            progress.got === progress.total ? 'text-phosphor' : discovered ? 'text-foreground/60' : 'text-foreground/35',
+          )}
+        >
+          {progress.got === progress.total ? `✓ 기록 ${progress.total}/${progress.total}` : `기록 ${progress.got}/${progress.total}`}
+        </span>
       </span>
     </Link>
   )
@@ -123,38 +132,39 @@ export function InternetVillage() {
               인터넷은 사라지지 않았지만, 우리가 사용하던 인터넷은 사라졌다. 건물을 돌며 흩어진 기록을 모으세요.
             </p>
           </div>
-          <Link href="/archive" onClick={(event) => onNavigate(event, '/archive')} className="group shrink-0 outline-none" aria-label={`아카이브 보기: 기록 ${total}개 중 ${count}개 발견`}>
-            <p className="flex items-baseline justify-between gap-3 font-pixel text-lg tracking-widest text-foreground/60 group-hover:text-phosphor">
-              <span>모은 기록</span>
-              <span className="glow text-3xl leading-none tracking-normal text-phosphor">
-                {String(count).padStart(2, '0')}
-                <span className="text-xl text-phosphor/50">/{total}</span>
+          <div className="min-w-0 shrink-0 sm:w-80">
+            <Link href="/archive" onClick={(event) => onNavigate(event, '/archive')} className="group block outline-none" aria-label={`아카이브 보기: 기록 ${total}개 중 ${count}개 발견`}>
+              <p className="flex items-baseline justify-between gap-3 font-pixel text-lg tracking-widest text-foreground/60 group-hover:text-phosphor">
+                <span>모은 기록</span>
+                <span className="glow text-3xl leading-none tracking-normal text-phosphor">
+                  {String(count).padStart(2, '0')}
+                  <span className="text-xl text-phosphor/50">/{total}</span>
+                </span>
+              </p>
+              <ArchiveProgress count={count} total={total} segments={14} compact />
+            </Link>
+            {/* 다음 힌트: 하단의 "> 기록 15개를 모으면…"과 같은 터미널 말투로 조용히 */}
+            <Link
+              href={hintHref}
+              onClick={(event) => onNavigate(event, hintHref)}
+              title={hint?.item.hint}
+              className="mt-1 flex min-w-0 font-pixel text-lg leading-tight text-foreground/60 outline-none [word-break:keep-all] hover:text-aqua focus-visible:text-aqua"
+            >
+              <span className="shrink-0">{'>'}&nbsp;</span>
+              <span className="line-clamp-2 min-w-0">
+                {hydrated ? (hint ? hint.item.hint : '모든 기록을 모았습니다.') : ''}
+                <span aria-hidden="true" className="blink">
+                  _
+                </span>
               </span>
-            </p>
-            <ArchiveProgress count={count} total={total} segments={14} compact />
-          </Link>
+            </Link>
+          </div>
         </header>
 
-        {/* 다음 힌트 + 그 시절 전광판 */}
-        <div className="flex min-w-0 items-stretch border-x-2 border-phosphor/50 bg-black font-pixel text-lg">
-          <Link
-            href={hintHref}
-            onClick={(event) => onNavigate(event, hintHref)}
-            className="group flex min-w-0 flex-1 items-center gap-2 px-2 py-0.5 hover:bg-aqua/10 sm:max-w-[62%] sm:flex-none"
-          >
-            <span className="shrink-0 bg-warn px-1 leading-tight text-black">{hint ? '다음 힌트' : 'COMPLETE'}</span>
-            <span className="min-w-0 truncate text-aqua group-hover:underline">
-              {hydrated ? (hint ? hint.item.hint : '모든 기록을 모았습니다!') : '...'}
-            </span>
-            <span className="shrink-0 text-aqua/70" aria-hidden="true">
-              ▶
-            </span>
-          </Link>
-          <div className="hidden min-w-0 flex-1 overflow-hidden border-l border-phosphor/30 text-aqua/70 sm:block" aria-hidden="true">
-            <p className="marquee">
-              {'★ 현재 접속자 1,024명 ★ 오늘의 인기 방제: "심심한 사람 들어와" ★ 新 플래시 게임 업데이트 ★ 도토리 2배 이벤트 진행중 ★ 일촌 신청이 3건 있습니다 ★'}
-            </p>
-          </div>
+        <div className="overflow-hidden border-x-2 border-phosphor/50 bg-black py-1 font-pixel text-lg text-aqua" aria-hidden="true">
+          <p className="marquee">
+            {'★ 현재 접속자 1,024명 ★ 오늘의 인기 방제: "심심한 사람 들어와" ★ 新 플래시 게임 업데이트 ★ 도토리 2배 이벤트 진행중 ★ 일촌 신청이 3건 있습니다 ★'}
+          </p>
         </div>
 
         {/* desktop: village scene */}
@@ -166,7 +176,7 @@ export function InternetVillage() {
 
           {hydrated && <WelcomeNote variant="scene" className="absolute left-[27%] top-3 z-20" />}
 
-          <div className="relative flex items-end gap-3 px-6 pt-24 lg:gap-5 lg:px-10">
+          <div className="relative flex items-end gap-3 px-6 pt-16 lg:gap-5 lg:px-10">
             {PLACES.map((place) => (
               <SceneBuilding
                 key={place.id}
@@ -222,16 +232,17 @@ export function InternetVillage() {
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className={cn('font-pixel text-2xl leading-none', accent.text)}>{place.label}</span>
-                        {(recommended || !discovered) && <NewBadge recommended={recommended} className="text-xs" />}
+                        {recommended && <NewBadge recommended className="text-xs" />}
                       </span>
                       <span className="mt-1 block text-sm text-foreground">{`"${place.tagline}"`}</span>
                       <span className="block font-pixel text-base text-foreground/60">{place.years}</span>
                     </span>
-                    {discovered && (
-                      <span className={cn('shrink-0 font-pixel text-base', progress.got === progress.total ? 'text-phosphor' : 'text-foreground/60')}>
-                        ✓ {progress.got}/{progress.total}
-                      </span>
-                    )}
+                    <span aria-hidden="true" className={cn('shrink-0 text-right font-pixel text-base leading-tight', progress.got === progress.total ? 'text-phosphor' : discovered ? 'text-foreground/60' : 'text-foreground/35')}>
+                      기록
+                      <br />
+                      {progress.got === progress.total ? '✓ ' : ''}
+                      {progress.got}/{progress.total}
+                    </span>
                     <span className="sr-only">{`기록 ${progress.total}개 중 ${progress.got}개${recommended ? ', 다음 목적지' : discovered ? '' : ', 새 장소'}`}</span>
                   </Link>
                 </li>
