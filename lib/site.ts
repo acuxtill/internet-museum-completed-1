@@ -10,3 +10,6 @@ export const parseBlogDate = (value: string) => {
   const date = new Date(`${value.replace(/\./g, '-')}T00:00:00+09:00`)
   return Number.isNaN(date.getTime()) ? new Date() : date
 }
+
+/** 부팅(접속) 연출을 본 적 있는지 기억하는 localStorage 키 (첫 페이지의 건너뛰기 스크립트와 bootSeenStore가 함께 쓴다) */
+export const BOOT_SEEN_KEY = 'inf:boot-seen:v1'

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useGlitchNavigate } from '@/lib/glitch'
 import { useArchive } from '@/lib/archive-store'
+import { bootSeenStore } from '@/lib/stores'
 
 const BIOS_LINES = [
   'NETBIOS v2.01  (C) 2001 INTERNET ARCHIVE SYSTEMS',
@@ -54,7 +55,10 @@ export function BootScreen() {
   }, [])
 
   useEffect(() => {
-    if (ready) enterRef.current?.focus()
+    if (!ready) return
+    enterRef.current?.focus({ preventScroll: true })
+    // 한 번 끝까지 (또는 SKIP으로) 본 사람은 다음 방문부터 연출을 건너뛴다
+    bootSeenStore.set(true)
   }, [ready])
 
   const enter = () => {
@@ -135,6 +139,10 @@ export function BootScreen() {
           </button>
         )}
       </div>
+
+      <a href="#readme" className="relative mt-16 text-base tracking-widest text-foreground/40 hover:text-phosphor sm:text-lg">
+        ▼ README.TXT — 박물관 안내문
+      </a>
     </main>
   )
 }

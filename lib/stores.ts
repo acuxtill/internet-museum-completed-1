@@ -1,4 +1,5 @@
 import { createPersistentStore } from './persistent-store'
+import { BOOT_SEEN_KEY } from './site'
 
 export type GuestbookEntry = {
   id: string
@@ -61,3 +62,5 @@ export const settingsStore = createPersistentStore<{ fx: boolean }>('inf:setting
 /** 첫 방문 안내 쪽지를 닫았는지 */
 export const welcomeNoteStore = createPersistentStore<boolean>('inf:welcome-note:v1', false)
 export const endingStore = createPersistentStore<{ seen: boolean }>('inf:ending:v1', { seen: false })
+/** 부팅(접속) 연출을 한 번 끝까지 봤는지. 본 사람은 다음부터 바로 마을로 간다 (/?boot 로 다시 볼 수 있음) */
+export const bootSeenStore = createPersistentStore<boolean>(BOOT_SEEN_KEY, false)
