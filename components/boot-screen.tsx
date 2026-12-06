@@ -101,7 +101,7 @@ export function BootScreen() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={progress}
-            className="mt-3 text-2xl tracking-tight sm:text-3xl"
+            className="mt-3 whitespace-nowrap text-[min(1.5rem,calc((100vw-2rem)/14.5))] tracking-tight sm:text-3xl"
           >
             <span aria-hidden="true">{bar}</span> <span>{String(progress).padStart(3, ' ')}%</span>
           </div>
