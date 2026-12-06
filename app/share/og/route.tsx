@@ -1,11 +1,12 @@
 import { ImageResponse } from 'next/og'
+import type { CSSProperties } from 'react'
 import { RANKS, rankFor, spritePixels, type Rank } from '@/lib/data/ranks'
 import { parseShare, periodText } from '@/lib/share'
 import { SITE_URL } from '@/lib/site'
 
 /**
  * 공유 링크 미리보기(OG) 이미지: 친구가 카톡·SNS에서 링크를 받으면 보이는 카드.
- * /share/og?c=17&p=2006-2010
+ * 공유 페이지와 같은 그 시절 PC 창 모양. /share/og?c=17&p=2006-2010
  */
 
 const W = 1200
@@ -35,6 +36,18 @@ function Sprite({ rank, size, locked }: { rank: Rank; size: number; locked?: boo
   )
 }
 
+// 그 시절 창 테두리
+const bevel: CSSProperties = {
+  borderStyle: 'solid',
+  borderWidth: 3,
+  borderColor: '#ffffff #404040 #404040 #ffffff',
+}
+const inset: CSSProperties = {
+  borderStyle: 'solid',
+  borderWidth: 3,
+  borderColor: '#808080 #ffffff #ffffff #808080',
+}
+
 export async function GET(request: Request) {
   const params = Object.fromEntries(new URL(request.url).searchParams)
   const { count, total, percent, period } = parseShare(params)
@@ -42,68 +55,97 @@ export async function GET(request: Request) {
   const era = periodText(period)
   const host = SITE_URL.replace(/^https?:\/\//, '')
 
-  const korean = `사라진 인터넷 박물관 나의 인터넷 시대 아카이브 달성 기록 나도 접속해보기 기억 안 남 ㅋ`
-  const latin = `404: INTERNET NOT FOUND C:\\MY_RECORD.TXT 0123456789%/—-.Lv MAX ${host} ▶ _□×`
-  const [nanum, vt] = await Promise.all([loadFont('Nanum+Gothic+Coding', korean + latin, 700), loadFont('VT323', latin)])
+  const korean =
+    '2000년대 미니홈피·채팅방·플래시 게임·PC통신 체험관 친구의 인터넷 기록 - 기록 카드 파일 편집 보기 도움말 쪽지가 도착했습니다 사라진 인터넷 박물관에 다녀왔어요 시대 모은 기록 개 달성률 아카이브 복원 중 완료 나도 접속해보기 시작 기억 안 남 ㅋ 플로피 디스크 볼 마우스 모니터 안테나 신호 반짝 별 왕관'
+  const latin = `0123456789%/—-.:!()_□×LvMAXCRT FEVH ${host}`
+  const [gothic, vt] = await Promise.all([loadFont('Nanum+Gothic', korean + latin, 700), loadFont('VT323', latin)])
   const fonts = [
     ...(vt ? [{ name: 'VT323', data: vt, weight: 400 as const, style: 'normal' as const }] : []),
-    ...(nanum ? [{ name: 'Nanum', data: nanum, weight: 700 as const, style: 'normal' as const }] : []),
+    ...(gothic ? [{ name: 'Gothic', data: gothic, weight: 700 as const, style: 'normal' as const }] : []),
   ]
-  const pixel = 'VT323, Nanum'
-  const blocks = 20
+  const blocks = 22
   const filled = Math.round((percent / 100) * blocks)
+  const titleBtn: CSSProperties = { ...bevel, width: 34, height: 30, background: '#c0c0c0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', fontSize: 20 }
 
   return new ImageResponse(
     (
-      <div style={{ width: W, height: H, display: 'flex', background: '#060706', padding: 36, fontFamily: 'Nanum' }}>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', border: '4px solid rgba(61,255,127,.55)', background: '#121513' }}>
-          {/* 제목 표시줄 */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#000', padding: '8px 22px', fontFamily: pixel, fontSize: 30, color: 'rgba(61,255,127,.8)' }}>
-            <span>C:\INTERNET\MY_RECORD.TXT</span>
-            <span style={{ color: 'rgba(207,233,214,.5)' }}>_ □ ×</span>
-          </div>
-
-          <div style={{ flex: 1, display: 'flex', padding: '30px 50px', gap: 50, alignItems: 'center' }}>
-            {/* 왼쪽: 배지 */}
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-              <div style={{ display: 'flex', padding: 20, border: '4px solid rgba(255,210,63,.6)', background: '#2a322c' }}>
-                {rank ? <Sprite rank={rank} size={240} /> : <Sprite rank={RANKS[0]} size={240} locked />}
+      <div style={{ width: W, height: H, display: 'flex', flexDirection: 'column', background: '#008080', fontFamily: 'Gothic', color: '#000' }}>
+        <div style={{ flex: 1, display: 'flex', padding: '26px 40px 18px' }}>
+          {/* 창 */}
+          <div style={{ ...bevel, flex: 1, display: 'flex', flexDirection: 'column', background: '#c0c0c0', padding: 4, boxShadow: '8px 8px 0 rgba(0,0,0,.35)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'linear-gradient(90deg, #000080, #1084d0)', padding: '6px 8px', color: '#fff' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 26 }}>
+                <Sprite rank={RANKS[0]} size={28} />
+                <span>친구의 인터넷 기록 - 기록 카드</span>
               </div>
-              <span style={{ fontFamily: pixel, fontSize: 56, color: '#ffd23f' }}>{rank ? rank.level : 'Lv.0'}</span>
+              <div style={{ display: 'flex', gap: 4 }}>
+                <div style={titleBtn}>_</div>
+                <div style={titleBtn}>□</div>
+                <div style={{ ...titleBtn, marginLeft: 4 }}>×</div>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 26, padding: '4px 10px', fontSize: 22 }}>
+              <span>파일(F)</span>
+              <span>편집(E)</span>
+              <span>보기(V)</span>
+              <span>도움말(H)</span>
             </div>
 
-            {/* 오른쪽: 기록 */}
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontFamily: pixel, fontSize: 28, letterSpacing: 6, color: 'rgba(61,255,127,.6)' }}>404: INTERNET NOT FOUND</span>
-              <span style={{ fontSize: 54, color: '#3dff7f', marginTop: 4 }}>사라진 인터넷 박물관</span>
-              {era && (
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 16, marginTop: 22 }}>
-                  <span style={{ fontSize: 28, color: 'rgba(207,233,214,.6)' }}>나의 인터넷 시대</span>
-                  <span style={{ fontFamily: pixel, fontSize: 48, color: '#3fd8d8' }}>{era}</span>
+            <div style={{ flex: 1, display: 'flex', gap: 30, padding: '8px 24px 16px' }}>
+              {/* 배지 */}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+                <div style={{ ...inset, display: 'flex', background: '#dfdfdf', padding: 14 }}>
+                  {rank ? <Sprite rank={rank} size={228} /> : <Sprite rank={RANKS[0]} size={228} locked />}
                 </div>
-              )}
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 18, marginTop: 10 }}>
-                <span style={{ fontFamily: pixel, fontSize: 120, lineHeight: 1, color: '#3dff7f' }}>{`${percent}%`}</span>
-                <span style={{ fontSize: 30, color: '#cfe9d6' }}>{`아카이브 달성 · 기록 ${count}/${total}`}</span>
+                <span style={{ fontSize: 28 }}>{rank ? `${rank.level} ${rank.item}` : 'Lv.0'}</span>
               </div>
-              <div style={{ display: 'flex', gap: 5, marginTop: 12 }}>
-                {Array.from({ length: blocks }, (_, i) => (
-                  <div key={i} style={{ width: 26, height: 26, background: i < filled ? '#3dff7f' : 'rgba(61,255,127,.22)' }} />
-                ))}
-              </div>
-              <div style={{ display: 'flex', gap: 10, marginTop: 22 }}>
-                {RANKS.map((r) => (
-                  <Sprite key={r.level} rank={r} size={44} locked={count < r.min} />
-                ))}
+
+              {/* 속성 */}
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <span style={{ fontSize: 30 }}>친구가 사라진 인터넷 박물관에 다녀왔어요!</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {era && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 26 }}>
+                        <span style={{ width: 150 }}>인터넷 시대:</span>
+                        <span style={{ ...inset, background: '#fff', padding: '4px 14px', minWidth: 230 }}>{era}</span>
+                      </div>
+                    )}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 26 }}>
+                      <span style={{ width: 150 }}>모은 기록:</span>
+                      <span style={{ ...inset, background: '#fff', padding: '4px 14px', minWidth: 230 }}>{`${count} / ${total} 개`}</span>
+                    </div>
+                  </div>
+                  <span style={{ fontFamily: 'VT323, Gothic', fontSize: 130, lineHeight: 1, color: '#000080' }}>{`${percent}%`}</span>
+                </div>
+                <span style={{ fontSize: 24, marginTop: 6 }}>{`아카이브 복원 중... ${percent}% 완료`}</span>
+                <div style={{ ...inset, display: 'flex', gap: 4, background: '#fff', padding: 5, height: 46 }}>
+                  {Array.from({ length: blocks }, (_, i) => (
+                    <div key={i} style={{ flex: 1, background: i < filled ? '#000080' : 'transparent' }} />
+                  ))}
+                </div>
+                <span style={{ fontSize: 24, color: '#303030' }}>2000년대 미니홈피·채팅방·플래시 게임·PC통신 체험관</span>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto' }}>
+                  <div style={{ display: 'flex', gap: 10 }}>
+                    {RANKS.map((r) => (
+                      <Sprite key={r.level} rank={r} size={46} locked={count < r.min} />
+                    ))}
+                  </div>
+                  <div style={{ ...bevel, display: 'flex', background: '#c0c0c0', padding: '10px 26px', fontSize: 28, outline: '2px solid #000' }}>나도 접속해보기</div>
+                </div>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* 하단: 초대 */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '2px dashed rgba(61,255,127,.35)', padding: '14px 50px', fontSize: 30 }}>
-            <span style={{ color: '#ffd23f' }}>▶ 나도 접속해보기</span>
-            <span style={{ fontFamily: pixel, color: 'rgba(207,233,214,.6)' }}>{host}</span>
+        {/* 작업 표시줄 */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, height: 56, background: '#c0c0c0', borderTop: '3px solid #fff', padding: '0 8px', fontSize: 24 }}>
+          <div style={{ ...bevel, display: 'flex', alignItems: 'center', gap: 8, height: 44, padding: '0 14px' }}>
+            <Sprite rank={RANKS[0]} size={26} />
+            <span>시작</span>
           </div>
+          <div style={{ ...inset, display: 'flex', alignItems: 'center', height: 44, padding: '0 14px', background: '#dfdfdf' }}>친구의 인터넷 기록</div>
+          <div style={{ ...inset, display: 'flex', alignItems: 'center', height: 44, padding: '0 16px', marginLeft: 'auto', fontFamily: 'VT323, Gothic', fontSize: 30 }}>{host}</div>
         </div>
       </div>
     ),

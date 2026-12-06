@@ -3,29 +3,19 @@
 import { useState } from 'react'
 import { Download, Share2, X } from 'lucide-react'
 import { RANKS, rankFor, spritePixels, type Rank } from '@/lib/data/ranks'
-import { PERIODS } from '@/lib/data/routes'
-import { shareUrl } from '@/lib/share'
+import { periodText, shareUrl } from '@/lib/share'
 import { SITE_URL } from '@/lib/site'
 import type { MemoryPeriod } from '@/lib/stores'
 
 const SIZE = 1080
-const C = {
-  bg: '#060706',
-  crt: '#121513',
-  phosphor: '#3dff7f',
-  dim: 'rgba(61,255,127,.25)',
-  aqua: '#3fd8d8',
-  warn: '#ffd23f',
-  text: '#cfe9d6',
-  muted: 'rgba(207,233,214,.55)',
-}
+const WIN = { face: '#c0c0c0', light: '#dfdfdf', white: '#ffffff', shadow: '#808080', dark: '#404040', navy: '#000080', desktop: '#008080' }
 
-/** next/font가 붙인 실제 글꼴 이름을 CSS 변수에서 읽어 온다 */
+/** 굴림 같은 그 시절 고딕 + 숫자는 픽셀 글꼴 (next/font가 붙인 실제 이름을 CSS 변수에서 읽는다) */
 function fontStack() {
   const style = getComputedStyle(document.documentElement)
   const pixel = style.getPropertyValue('--font-vt323').trim() || 'monospace'
-  const mono = style.getPropertyValue('--font-nanum').trim() || 'monospace'
-  return { pixel: `${pixel}, ${mono}, monospace`, mono: `${mono}, monospace` }
+  const sans = `Gulim, '굴림', Dotum, '돋움', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif`
+  return { pixel: `${pixel}, ${sans}`, sans }
 }
 
 function drawSprite(ctx: CanvasRenderingContext2D, rank: Rank, x: number, y: number, px: number, locked = false) {
@@ -35,9 +25,36 @@ function drawSprite(ctx: CanvasRenderingContext2D, rank: Rank, x: number, y: num
   }
 }
 
+/** 튀어나온 회색 테두리 (창, 버튼) */
+function bevel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, t = 3) {
+  ctx.fillStyle = WIN.face
+  ctx.fillRect(x, y, w, h)
+  ctx.fillStyle = WIN.white
+  ctx.fillRect(x, y, w, t)
+  ctx.fillRect(x, y, t, h)
+  ctx.fillStyle = WIN.dark
+  ctx.fillRect(x, y + h - t, w, t)
+  ctx.fillRect(x + w - t, y, t, h)
+  ctx.fillStyle = WIN.shadow
+  ctx.fillRect(x + t, y + h - t * 2, w - t * 2, t)
+  ctx.fillRect(x + w - t * 2, y + t, t, h - t * 2)
+}
+
+/** 들어간 테두리 (입력칸, 진행 막대) */
+function inset(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, fill: string, t = 3) {
+  ctx.fillStyle = fill
+  ctx.fillRect(x, y, w, h)
+  ctx.fillStyle = WIN.shadow
+  ctx.fillRect(x, y, w, t)
+  ctx.fillRect(x, y, t, h)
+  ctx.fillStyle = WIN.white
+  ctx.fillRect(x, y + h - t, w, t)
+  ctx.fillRect(x + w - t, y, t, h)
+}
+
 async function drawCard({ count, total, period }: { count: number; total: number; period: MemoryPeriod | null }) {
   const fonts = fontStack()
-  await Promise.all([document.fonts.load(`40px ${fonts.pixel}`, 'A가'), document.fonts.load(`40px ${fonts.mono}`, 'A가')]).catch(() => {})
+  await document.fonts.load(`40px ${fonts.pixel}`, '0%').catch(() => {})
 
   const canvas = document.createElement('canvas')
   canvas.width = SIZE
@@ -47,129 +64,142 @@ async function drawCard({ count, total, period }: { count: number; total: number
 
   const percent = total ? Math.round((count / total) * 100) : 0
   const rank = rankFor(count)
-  const periodLabel = PERIODS.find((p) => p.id === period)
-  const center = SIZE / 2
-
-  // 바탕 + 격자
-  ctx.fillStyle = C.bg
-  ctx.fillRect(0, 0, SIZE, SIZE)
-  ctx.strokeStyle = 'rgba(61,255,127,.05)'
-  ctx.lineWidth = 1
-  for (let i = 0; i <= SIZE; i += 40) {
-    ctx.beginPath()
-    ctx.moveTo(i, 0)
-    ctx.lineTo(i, SIZE)
-    ctx.moveTo(0, i)
-    ctx.lineTo(SIZE, i)
-    ctx.stroke()
+  const era = periodText(period)
+  const host = SITE_URL.replace(/^https?:\/\//, '')
+  const text = (value: string, x: number, y: number, font: string, color = '#000', align: CanvasTextAlign = 'left') => {
+    ctx.font = font
+    ctx.fillStyle = color
+    ctx.textAlign = align
+    ctx.fillText(value, x, y)
   }
+  ctx.textBaseline = 'middle'
+
+  // 바탕화면
+  ctx.fillStyle = WIN.desktop
+  ctx.fillRect(0, 0, SIZE, SIZE)
+
+  // 작업 표시줄
+  const barH = 70
+  const barY = SIZE - barH
+  ctx.fillStyle = WIN.face
+  ctx.fillRect(0, barY, SIZE, barH)
+  ctx.fillStyle = WIN.white
+  ctx.fillRect(0, barY, SIZE, 3)
+  bevel(ctx, 8, barY + 10, 140, 50)
+  drawSprite(ctx, RANKS[0], 22, barY + 17, 3)
+  text('시작', 66, barY + 36, `bold 28px ${fonts.sans}`)
+  inset(ctx, 160, barY + 10, 330, 50, WIN.light)
+  drawSprite(ctx, RANKS[0], 174, barY + 23, 2)
+  text('내 인터넷 기록', 210, barY + 36, `bold 24px ${fonts.sans}`)
+  inset(ctx, SIZE - 330, barY + 10, 322, 50, WIN.face)
+  text(host, SIZE - 169, barY + 36, `32px ${fonts.pixel}`, '#000', 'center')
 
   // 창
-  const pad = 70
-  ctx.fillStyle = C.crt
-  ctx.fillRect(pad, pad, SIZE - pad * 2, SIZE - pad * 2)
-  ctx.strokeStyle = 'rgba(61,255,127,.55)'
-  ctx.lineWidth = 4
-  ctx.strokeRect(pad, pad, SIZE - pad * 2, SIZE - pad * 2)
-  ctx.fillStyle = '#000'
-  ctx.fillRect(pad + 2, pad + 2, SIZE - pad * 2 - 4, 56)
-  ctx.fillStyle = 'rgba(61,255,127,.8)'
-  ctx.font = `30px ${fonts.pixel}`
-  ctx.textBaseline = 'middle'
-  ctx.textAlign = 'left'
-  ctx.fillText('C:\\INTERNET\\MY_RECORD.TXT', pad + 24, pad + 31)
-  ctx.textAlign = 'right'
-  ctx.fillStyle = C.muted
-  ctx.fillText('_ □ ×', SIZE - pad - 24, pad + 31)
+  const wx = 56
+  const wy = 52
+  const ww = SIZE - wx * 2
+  const wh = barY - wy - 40
+  ctx.fillStyle = 'rgba(0,0,0,.35)'
+  ctx.fillRect(wx + 10, wy + 10, ww, wh)
+  bevel(ctx, wx, wy, ww, wh)
 
-  const glow = (color: string, blur: number) => {
-    ctx.shadowColor = color
-    ctx.shadowBlur = blur
-  }
-  const noGlow = () => {
-    ctx.shadowBlur = 0
-  }
+  // 제목 표시줄
+  const tx = wx + 6
+  const ty = wy + 6
+  const tw = ww - 12
+  const grad = ctx.createLinearGradient(tx, 0, tx + tw, 0)
+  grad.addColorStop(0, WIN.navy)
+  grad.addColorStop(1, '#1084d0')
+  ctx.fillStyle = grad
+  ctx.fillRect(tx, ty, tw, 52)
+  drawSprite(ctx, RANKS[0], tx + 10, ty + 8, 3)
+  text('내 인터넷 기록 - 기록 카드', tx + 56, ty + 27, `bold 28px ${fonts.sans}`, '#fff')
+  ;['_', '□', '×'].forEach((mark, i) => {
+    const bx = tx + tw - 150 + i * 46 + (i === 2 ? 6 : 0)
+    bevel(ctx, bx, ty + 8, 40, 36, 2)
+    text(mark, bx + 20, ty + 26, `bold 24px ${fonts.sans}`, '#000', 'center')
+  })
 
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'alphabetic'
+  // 메뉴 표시줄
+  const menu = ['파일(F)', '편집(E)', '보기(V)', '도움말(H)']
+  let mx = tx + 10
+  menu.forEach((item) => {
+    text(item, mx, ty + 82, `24px ${fonts.sans}`)
+    mx += ctx.measureText(item).width + 30
+  })
 
-  // 타이틀
-  ctx.fillStyle = 'rgba(61,255,127,.6)'
-  ctx.font = `30px ${fonts.pixel}`
-  ctx.fillText('4 0 4 :   I N T E R N E T   N O T   F O U N D', center, 215)
-  glow('rgba(61,255,127,.6)', 18)
-  ctx.fillStyle = C.phosphor
-  ctx.font = `bold 64px ${fonts.mono}`
-  ctx.fillText('사라진 인터넷 박물관', center, 300)
-  noGlow()
+  // 제목
+  const cx = tx + 24
+  text('404: INTERNET NOT FOUND', cx, ty + 135, `30px ${fonts.pixel}`, WIN.navy)
+  text('사라진 인터넷 박물관', cx, ty + 185, `bold 56px ${fonts.sans}`)
 
-  // 나의 인터넷 시대
-  ctx.fillStyle = C.muted
-  ctx.font = `30px ${fonts.mono}`
-  ctx.fillText('나의 인터넷 시대', center, 385)
-  ctx.fillStyle = C.aqua
-  ctx.font = `60px ${fonts.pixel}`
-  ctx.fillText(periodLabel ? (periodLabel.id === 'unknown' ? '기억 안 남 ㅋㅋ' : periodLabel.label) : '?', center, 445)
-
-  // 달성률
-  glow('rgba(61,255,127,.7)', 24)
-  ctx.fillStyle = C.phosphor
-  ctx.font = `150px ${fonts.pixel}`
-  ctx.fillText(`${percent}%`, center, 610)
-  noGlow()
-  ctx.fillStyle = C.text
-  ctx.font = `36px ${fonts.mono}`
-  ctx.fillText(`아카이브 ${percent}% 달성  ·  기록 ${count}/${total}`, center, 665)
-
-  // 진행 막대 (█░ 블록)
-  const blocks = 24
-  const filled = Math.round((percent / 100) * blocks)
-  const bw = 26
-  const gap = 6
-  const startX = center - (blocks * (bw + gap) - gap) / 2
-  for (let i = 0; i < blocks; i++) {
-    ctx.fillStyle = i < filled ? C.phosphor : C.dim
-    ctx.fillRect(startX + i * (bw + gap), 700, bw, 34)
-  }
-
-  // 레벨 배지 (픽셀아트) + 레벨
+  // 배지
   const badge = rank ?? RANKS[0]
-  const px = 7
-  const bsize = badge.sprite.length * px
-  const bx = center - bsize - 30
-  const by = 762
-  ctx.fillStyle = '#2a322c'
-  ctx.fillRect(bx - 12, by - 12, bsize + 24, bsize + 24)
-  ctx.strokeStyle = 'rgba(255,210,63,.6)'
-  ctx.lineWidth = 3
-  ctx.strokeRect(bx - 12, by - 12, bsize + 24, bsize + 24)
-  drawSprite(ctx, badge, bx, by, px, !rank)
-  ctx.textAlign = 'left'
-  glow('rgba(255,210,63,.6)', 14)
-  ctx.fillStyle = C.warn
-  ctx.font = `86px ${fonts.pixel}`
-  ctx.fillText(rank ? rank.level : 'Lv.0', center - 4, by + bsize - 14)
-  noGlow()
-  ctx.textAlign = 'center'
+  const px = 19
+  const bs = badge.sprite.length * px
+  inset(ctx, cx, ty + 240, bs + 36, bs + 36, WIN.light)
+  drawSprite(ctx, badge, cx + 18, ty + 258, px, !rank)
+  text(rank ? `${rank.level} ${rank.item}` : 'Lv.0', cx + (bs + 36) / 2, ty + 240 + bs + 66, `bold 28px ${fonts.sans}`, '#000', 'center')
 
-  // 모은 배지 줄
-  const mini = 3
-  const msize = 12 * mini
-  const mgap = 14
-  const mstart = center - (RANKS.length * (msize + mgap) - mgap) / 2
-  RANKS.forEach((r, i) => drawSprite(ctx, r, mstart + i * (msize + mgap), 885, mini, count < r.min))
+  // 속성
+  const fx = cx + bs + 70
+  const fieldW = tx + tw - 24 - (fx + 170)
+  let fy = ty + 262
+  const field = (label: string, value: string) => {
+    text(label, fx, fy + 26, `28px ${fonts.sans}`)
+    inset(ctx, fx + 170, fy, fieldW, 52, WIN.white)
+    text(value, fx + 186, fy + 27, `bold 28px ${fonts.sans}`)
+    fy += 70
+  }
+  if (era) field('인터넷 시대:', era)
+  field('모은 기록:', `${count} / ${total} 개`)
+  text('달성률:', fx, fy + 50, `28px ${fonts.sans}`)
+  text(`${percent}%`, fx + 170, fy + 48, `150px ${fonts.pixel}`, WIN.navy)
 
-  // 초대 + 주소 (이미지만 공유돼도 어디로 오면 되는지 보이게)
-  ctx.fillStyle = C.warn
-  ctx.font = `bold 30px ${fonts.mono}`
-  ctx.fillText(`▶ 나도 접속해보기  ·  ${SITE_URL.replace(/^https?:\/\//, '')}`, center, 975)
+  // 진행 막대
+  const py = ty + 580
+  text(`아카이브 복원 중... ${percent}% 완료`, cx, py, `26px ${fonts.sans}`)
+  const barX = cx
+  const barW = tw - 48
+  inset(ctx, barX, py + 24, barW, 56, WIN.white)
+  const blocks = 24
+  const gap = 5
+  const bw = (barW - 14 - gap * (blocks - 1)) / blocks
+  const filled = Math.round((percent / 100) * blocks)
+  ctx.fillStyle = WIN.navy
+  for (let i = 0; i < filled; i++) ctx.fillRect(barX + 7 + i * (bw + gap), py + 31, bw, 42)
 
-  // 주사선
-  ctx.fillStyle = 'rgba(0,0,0,.18)'
-  for (let y = 0; y < SIZE; y += 4) ctx.fillRect(0, y, SIZE, 2)
+  // 모은 배지 (그룹 상자)
+  const gy = py + 110
+  const gh = 118
+  ctx.strokeStyle = WIN.shadow
+  ctx.lineWidth = 2
+  ctx.strokeRect(cx, gy, barW, gh)
+  ctx.strokeStyle = WIN.white
+  ctx.strokeRect(cx + 2, gy + 2, barW, gh)
+  ctx.fillStyle = WIN.face
+  ctx.fillRect(cx + 16, gy - 16, 150, 32)
+  text('모은 배지', cx + 24, gy, `26px ${fonts.sans}`)
+  const slot = (barW - 40) / RANKS.length
+  RANKS.forEach((r, i) => {
+    const sx = cx + 20 + i * slot + slot / 2
+    drawSprite(ctx, r, sx - 30, gy + 18, 5, count < r.min)
+    text(r.level, sx, gy + 98, `22px ${fonts.sans}`, count < r.min ? WIN.shadow : '#000', 'center')
+  })
+
+  // 하단: 주소 + 기본 버튼
+  const by = wy + wh - 84
+  text(`▶ ${host}`, cx, by + 34, `bold 26px ${fonts.sans}`, WIN.navy)
+  const btnW = 300
+  const btnX = tx + tw - 24 - btnW
+  ctx.fillStyle = '#000'
+  ctx.fillRect(btnX - 3, by - 3, btnW + 6, 70)
+  bevel(ctx, btnX, by, btnW, 64)
+  text('나도 접속해보기', btnX + btnW / 2, by + 33, `bold 30px ${fonts.sans}`, '#000', 'center')
 
   return new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('toBlob failed'))), 'image/png'))
 }
+
 
 /**
  * '내 아카이브 ○% 달성 · 나의 인터넷 시대' 결과를 이미지 카드로 만들어 공유/저장한다.
