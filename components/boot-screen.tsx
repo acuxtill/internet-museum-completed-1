@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useGlitchNavigate } from '@/lib/glitch'
 import { useArchive } from '@/lib/archive-store'
 import { bootSeenStore } from '@/lib/stores'
+import { BlockBar } from '@/components/archive-progress'
 
 const BIOS_LINES = [
   'NETBIOS v2.01  (C) 2001 INTERNET MUSEUM SYSTEMS',
@@ -73,7 +74,6 @@ export function BootScreen() {
   }
 
   const filled = Math.round((progress / 100) * BAR_WIDTH)
-  const bar = '█'.repeat(filled) + '░'.repeat(BAR_WIDTH - filled)
   const status = progress < 35 ? 'DIALING...' : progress < 70 ? 'HANDSHAKING...' : progress < 100 ? 'CONNECTING...' : 'CONNECTED.'
 
   return (
@@ -101,9 +101,10 @@ export function BootScreen() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={progress}
-            className="mt-3 whitespace-nowrap text-[min(1.5rem,calc((100vw-2rem)/14.5))] tracking-tight sm:text-3xl"
+            className="mt-3 flex items-center justify-center gap-3 text-2xl leading-none sm:text-3xl"
           >
-            <span aria-hidden="true">{bar}</span> <span>{String(progress).padStart(3, ' ')}%</span>
+            <BlockBar filled={filled} segments={BAR_WIDTH} />
+            <span className="min-w-[4ch] shrink-0 whitespace-nowrap text-left">{progress}%</span>
           </div>
           <p className={ready ? 'mt-2 text-xl text-aqua' : 'caret mt-2 text-xl'} aria-live="polite">
             {status}
