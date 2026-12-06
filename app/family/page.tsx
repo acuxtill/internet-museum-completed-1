@@ -19,7 +19,7 @@ export default function Page() {
                 rel="noopener noreferrer"
                 className="group flex h-full flex-col border-2 border-[#2b322d] bg-black p-4 transition-colors hover:border-phosphor"
               >
-                <span className="font-pixel text-2xl text-phosphor">{site.name}</span>
+                <span className={/[가-힣]/.test(site.name) ? 'font-pixel text-xl text-phosphor' : 'font-pixel text-2xl text-phosphor'}>{site.name}</span>
                 <span className="mt-2 flex-1 leading-6 text-foreground/80">{site.description}</span>
                 <span className="mt-3 truncate font-pixel text-base text-foreground/50 group-hover:text-phosphor">
                   {site.url.replace(/^https?:\/\//, '')} ↗

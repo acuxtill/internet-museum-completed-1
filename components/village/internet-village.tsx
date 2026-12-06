@@ -246,10 +246,8 @@ export function InternetVillage() {
                       <span className="mt-1 block text-sm text-foreground">{`"${place.tagline}"`}</span>
                       <span className="block font-pixel text-base text-foreground/60">{place.years}</span>
                     </span>
-                    <span aria-hidden="true" className={cn('shrink-0 text-right font-pixel text-base leading-tight', progress.got === progress.total ? 'text-phosphor' : discovered ? 'text-foreground/60' : 'text-foreground/35')}>
-                      기록
-                      <br />
-                      {progress.got === progress.total ? '✓ ' : ''}
+                    <span aria-hidden="true" className={cn('shrink-0 whitespace-nowrap text-right font-pixel text-base leading-tight', progress.got === progress.total ? 'text-phosphor' : discovered ? 'text-foreground/60' : 'text-foreground/35')}>
+                      {progress.got === progress.total ? '✓ ' : ''}기록{' '}
                       {progress.got}/{progress.total}
                     </span>
                     <span className="sr-only">{`기록 ${progress.total}개 중 ${progress.got}개${recommended ? ', 다음 목적지' : discovered ? '' : ', 새 장소'}`}</span>
