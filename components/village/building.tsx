@@ -33,13 +33,13 @@ export function NewBadge({ recommended, className }: { recommended?: boolean; cl
 }
 
 const HEIGHTS: Record<BuildingShape, string> = {
-  house: 'h-36 lg:h-44',
-  tower: 'h-56 lg:h-72',
-  shop: 'h-32 lg:h-40',
-  arcade: 'h-44 lg:h-52',
-  store: 'h-36 lg:h-44',
-  tv: 'h-48 lg:h-60',
-  antenna: 'h-60 lg:h-80',
+  house: 'h-36 big:h-44',
+  tower: 'h-56 big:h-72',
+  shop: 'h-32 big:h-40',
+  arcade: 'h-44 big:h-52',
+  store: 'h-36 big:h-44',
+  tv: 'h-48 big:h-60',
+  antenna: 'h-60 big:h-80',
 }
 
 const SIGNS: Record<BuildingShape, string> = {
@@ -74,7 +74,7 @@ function Windows({ rows, cols, accent, seed }: { rows: number; cols: number; acc
   )
 }
 
-export function Building({ place, discovered, recommended }: { place: Place; discovered: boolean; recommended?: boolean }) {
+export function Building({ place, discovered, recommended, progress }: { place: Place; discovered: boolean; recommended?: boolean; progress?: string }) {
   const accent = ACCENTS[place.accent]
   const { shape } = place
   const seed = place.id.length
@@ -84,7 +84,7 @@ export function Building({ place, discovered, recommended }: { place: Place; dis
       {/* rooftop ornaments */}
       {shape === 'house' && (
         <div
-          className={cn('h-10 w-[92%] lg:h-12', accent.bg)}
+          className={cn('h-10 w-[92%] big:h-12', accent.bg)}
           style={{ clipPath: 'polygon(50% 0, 100% 100%, 0 100%)', opacity: 0.85 }}
         />
       )}
@@ -144,14 +144,14 @@ export function Building({ place, discovered, recommended }: { place: Place; dis
       >
         <span className={cn('font-pixel text-lg leading-none tracking-widest', accent.text)}>{SIGNS[shape]}</span>
 
-        {shape === 'tv' && <div className="noise h-14 w-[86%] border-2 border-foreground/40 bg-[#1a201c] lg:h-20" />}
+        {shape === 'tv' && <div className="noise h-14 w-[86%] border-2 border-foreground/40 bg-[#1a201c] big:h-20" />}
         {shape === 'store' && (
           <div
-            className="aspect-square w-14 rounded-full border-2 border-foreground/30 lg:w-16"
+            className="aspect-square w-14 rounded-full border-2 border-foreground/30 big:w-16"
             style={{ background: `radial-gradient(circle, ${accent.hex} 0 18%, #0d100e 19% 30%, #222 31% 100%)` }}
           />
         )}
-        {shape === 'arcade' && <div className="h-12 w-[70%] border-2 border-foreground/40 bg-error/20 lg:h-16" />}
+        {shape === 'arcade' && <div className="h-12 w-[70%] border-2 border-foreground/40 bg-error/20 big:h-16" />}
 
         {(shape === 'tower' || shape === 'house' || shape === 'shop') && (
           <div className="w-[80%]">
@@ -159,13 +159,13 @@ export function Building({ place, discovered, recommended }: { place: Place; dis
           </div>
         )}
 
-        <span className="mt-auto block h-6 w-5 border-2 border-b-0 border-foreground/40 bg-black lg:h-8 lg:w-6" />
+        <span className="mt-auto block h-6 w-5 border-2 border-b-0 border-foreground/40 bg-black big:h-8 big:w-6" />
 
         {recommended ? (
           <NewBadge recommended className="absolute -right-3 -top-3" />
         ) : discovered ? (
           <span className="absolute -right-2 -top-2 border border-phosphor bg-black px-1 font-pixel text-xs text-phosphor">
-            ✓ VISITED
+            ✓ {progress ?? 'VISITED'}
           </span>
         ) : (
           <NewBadge className="absolute -right-3 -top-3" />

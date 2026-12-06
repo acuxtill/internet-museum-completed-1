@@ -1,9 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { Archive, Clock, Gamepad2, Home, MessageSquare, Music, NotebookPen, Radio, Tv } from 'lucide-react'
+import { Archive, Clock, Gamepad2, Home, MessageSquare, Music, NotebookPen, Radio, Sparkles, Tv, TriangleAlert } from 'lucide-react'
 import type { CSSProperties, MouseEvent } from 'react'
+import { ArchiveProgress } from '@/components/archive-progress'
 import { useArchive } from '@/lib/archive-store'
+import { ENDING_THRESHOLD } from '@/lib/data/archive'
 import { PLACES, type Place } from '@/lib/data/places'
 import { nextHint, recordsAt, routeFor } from '@/lib/data/routes'
 import { useGlitchNavigate } from '@/lib/glitch'
@@ -12,7 +14,6 @@ import { memoryStore } from '@/lib/stores'
 import { cn } from '@/lib/utils'
 import { ACCENTS, Building, NewBadge } from './building'
 import { NightSky } from './night-sky'
-import { GenerationPicker, QuestPanel } from './quest-panel'
 import { VillageSides } from './village-sides'
 import { WelcomeNote } from './welcome-note'
 
@@ -71,13 +72,15 @@ function SceneBuilding({
       >
         <p className={cn('text-xl leading-tight', accent.text)}>{place.label}</p>
         <p className="mt-1 font-mono text-sm text-foreground">{`"${place.tagline}"`}</p>
-        <p className="mt-1 text-lg text-foreground/60">{place.years}</p>
+        <p className="mt-1 text-lg text-foreground/60">
+          {place.years} · 기록 {progress.got}/{progress.total}
+        </p>
       </div>
       <div
         className="relative w-full max-w-[150px] transition-[transform,filter] duration-300 [filter:drop-shadow(0_0_0_transparent)] group-hover:-translate-y-1.5 group-hover:[filter:drop-shadow(0_0_14px_var(--glow))] group-focus-visible:-translate-y-1.5 group-focus-visible:[filter:drop-shadow(0_0_14px_var(--glow))]"
         style={{ '--glow': `color-mix(in oklab, ${accent.hex} 55%, transparent)` } as CSSProperties}
       >
-        <Building place={place} discovered={discovered} recommended={recommended} />
+        <Building place={place} discovered={discovered} recommended={recommended} progress={`${progress.got}/${progress.total}`} />
       </div>
       {/* 건물 앞 바닥에 번지는 불빛 */}
       <span
@@ -87,14 +90,11 @@ function SceneBuilding({
       />
       <span
         className={cn(
-          'relative mt-3 px-1.5 py-0.5 text-center font-pixel text-base leading-tight text-foreground/70 transition-colors group-hover:text-black group-focus-visible:text-black',
+          'relative mt-3 px-1.5 py-0.5 font-pixel text-base leading-tight text-foreground/70 transition-colors group-hover:text-black group-focus-visible:text-black',
           accent.hoverBg,
         )}
       >
         {place.label}
-        <span aria-hidden="true" className={cn('block text-sm', progress.got === progress.total ? 'text-phosphor' : 'opacity-70')}>
-          기록 {progress.got}/{progress.total}
-        </span>
       </span>
     </Link>
   )
@@ -102,56 +102,71 @@ function SceneBuilding({
 
 export function InternetVillage() {
   const { ids, count, total, endingUnlocked } = useArchive()
-  const [period, setPeriod] = usePersistentStore(memoryStore)
+  const [period] = usePersistentStore(memoryStore)
   const hydrated = useHydrated()
   const onNavigate = useGlitchLink()
 
   const route = routeFor(period)
   const hint = nextHint(period, ids)
-  const nextPlaceId = period ? hint?.place?.id : undefined
-  // 하늘이 쪽지는 동선의 첫 장소로 안내한다. 이미 들른 곳이면 띄우지 않는다.
-  const notePlace = period && !ids.includes(route[0].archiveId) ? route[0] : null
+  const hintHref = hint ? (hint.place?.href ?? hint.item.route) : '/archive'
+  const nextPlaceId = hydrated ? hint?.place?.id : undefined
 
   return (
     <div className="min-h-dvh bg-background bg-grid">
       <VillageSides />
       <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-3 py-4 sm:px-6 sm:py-6">
-        <header className="border-2 border-phosphor/50 bg-crt p-4">
-          <p className="font-pixel text-base tracking-[0.15em] text-phosphor/70 sm:text-lg sm:tracking-[0.3em]">404: INTERNET NOT FOUND</p>
-          <h1 className="glow font-pixel text-5xl leading-none text-phosphor sm:text-6xl">INTERNET VILLAGE</h1>
-          <p className="mt-2 text-sm text-foreground/80 [word-break:keep-all]">
-            인터넷은 사라지지 않았지만, 우리가 사용하던 인터넷은 사라졌다. 마을 곳곳에 흩어진 기록을 모으세요.
-          </p>
+        <header className="flex flex-col gap-4 border-2 border-phosphor/50 bg-crt p-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-pixel text-base tracking-[0.15em] text-phosphor/70 sm:text-lg sm:tracking-[0.3em]">404: INTERNET NOT FOUND</p>
+            <h1 className="glow font-pixel text-5xl leading-none text-phosphor sm:text-6xl">INTERNET VILLAGE</h1>
+            <p className="mt-2 text-sm text-foreground/80">
+              인터넷은 사라지지 않았지만, 우리가 사용하던 인터넷은 사라졌다. 건물을 돌며 흩어진 기록을 모으세요.
+            </p>
+          </div>
+          <Link href="/archive" onClick={(event) => onNavigate(event, '/archive')} className="group shrink-0 outline-none" aria-label={`아카이브 보기: 기록 ${total}개 중 ${count}개 발견`}>
+            <p className="flex items-baseline justify-between gap-3 font-pixel text-lg tracking-widest text-foreground/60 group-hover:text-phosphor">
+              <span>모은 기록</span>
+              <span className="glow text-3xl leading-none tracking-normal text-phosphor">
+                {String(count).padStart(2, '0')}
+                <span className="text-xl text-phosphor/50">/{total}</span>
+              </span>
+            </p>
+            <ArchiveProgress count={count} total={total} segments={14} compact />
+          </Link>
         </header>
 
-        {!hydrated ? (
-          <div aria-hidden="true" className="min-h-40 border-2 border-t-0 border-phosphor/50 bg-black" />
-        ) : period ? (
-          <QuestPanel
-            period={period}
-            route={route}
-            found={ids}
-            count={count}
-            total={total}
-            hint={hint}
-            endingUnlocked={endingUnlocked}
-            onNavigate={onNavigate}
-            onReset={() => setPeriod(null)}
-          />
-        ) : (
-          <GenerationPicker onChoose={setPeriod} />
-        )}
+        {/* 다음 힌트 + 그 시절 전광판 */}
+        <div className="flex min-w-0 items-stretch border-x-2 border-phosphor/50 bg-black font-pixel text-lg">
+          <Link
+            href={hintHref}
+            onClick={(event) => onNavigate(event, hintHref)}
+            className="group flex min-w-0 flex-1 items-center gap-2 px-2 py-0.5 hover:bg-aqua/10 sm:max-w-[62%] sm:flex-none"
+          >
+            <span className="shrink-0 bg-warn px-1 leading-tight text-black">{hint ? '다음 힌트' : 'COMPLETE'}</span>
+            <span className="min-w-0 truncate text-aqua group-hover:underline">
+              {hydrated ? (hint ? hint.item.hint : '모든 기록을 모았습니다!') : '...'}
+            </span>
+            <span className="shrink-0 text-aqua/70" aria-hidden="true">
+              ▶
+            </span>
+          </Link>
+          <div className="hidden min-w-0 flex-1 overflow-hidden border-l border-phosphor/30 text-aqua/70 sm:block" aria-hidden="true">
+            <p className="marquee">
+              {'★ 현재 접속자 1,024명 ★ 오늘의 인기 방제: "심심한 사람 들어와" ★ 新 플래시 게임 업데이트 ★ 도토리 2배 이벤트 진행중 ★ 일촌 신청이 3건 있습니다 ★'}
+            </p>
+          </div>
+        </div>
 
         {/* desktop: village scene */}
         <section
           aria-label="인터넷 마을 지도"
-          className="relative hidden min-h-[560px] flex-1 flex-col justify-end overflow-hidden border-2 border-t-0 border-phosphor/50 bg-[#020403] md:flex"
+          className="relative hidden min-h-[400px] flex-1 flex-col justify-end overflow-hidden border-2 border-phosphor/50 bg-[#020403] md:flex"
         >
           <NightSky />
 
-          {hydrated && notePlace && <WelcomeNote place={notePlace} variant="scene" className="absolute left-4 top-4 z-20" />}
+          {hydrated && <WelcomeNote variant="scene" className="absolute left-[27%] top-3 z-20" />}
 
-          <div className="relative flex items-end gap-3 px-6 pt-32 lg:gap-5 lg:px-10">
+          <div className="relative flex items-end gap-3 px-6 pt-24 lg:gap-5 lg:px-10">
             {PLACES.map((place) => (
               <SceneBuilding
                 key={place.id}
@@ -180,9 +195,13 @@ export function InternetVillage() {
           </div>
         </section>
 
-        {/* mobile: card list (추천 동선 순서대로) */}
-        <section aria-label="인터넷 마을 장소 목록" className="flex-1 border-2 border-t-0 border-phosphor/50 bg-crt p-3 md:hidden">
-          {hydrated && notePlace && <WelcomeNote place={notePlace} variant="inline" className="mb-3" />}
+        {/* mobile: card list (추천 동선 순서) */}
+        <section aria-label="인터넷 마을 장소 목록" className="flex-1 border-2 border-phosphor/50 bg-crt p-3 md:hidden">
+          <div className="relative -mx-3 -mt-3 mb-3 h-28 overflow-hidden border-b-2 border-phosphor/30">
+            <NightSky compact />
+            <p className="absolute bottom-2 left-3 font-pixel text-lg text-phosphor/90 [text-shadow:0_0_8px_rgba(61,255,127,.5)]">오늘 밤, 어디로 접속할까요?</p>
+          </div>
+          {hydrated && <WelcomeNote variant="inline" className="mb-3" />}
           <ul className="grid gap-3">
             {route.map((place) => {
               const Icon = ICONS[place.id] ?? Home
@@ -208,9 +227,11 @@ export function InternetVillage() {
                       <span className="mt-1 block text-sm text-foreground">{`"${place.tagline}"`}</span>
                       <span className="block font-pixel text-base text-foreground/60">{place.years}</span>
                     </span>
-                    <span className={cn('shrink-0 font-pixel text-lg', progress.got === progress.total ? 'text-phosphor' : 'text-foreground/60')}>
-                      {progress.got}/{progress.total}
-                    </span>
+                    {discovered && (
+                      <span className={cn('shrink-0 font-pixel text-base', progress.got === progress.total ? 'text-phosphor' : 'text-foreground/60')}>
+                        ✓ {progress.got}/{progress.total}
+                      </span>
+                    )}
                     <span className="sr-only">{`기록 ${progress.total}개 중 ${progress.got}개${recommended ? ', 다음 목적지' : discovered ? '' : ', 새 장소'}`}</span>
                   </Link>
                 </li>
@@ -220,8 +241,16 @@ export function InternetVillage() {
         </section>
 
         <nav aria-label="박물관 메뉴" className="grid grid-cols-2 gap-2 border-2 border-t-0 border-phosphor/50 bg-crt-2 p-2 sm:flex sm:flex-wrap">
-          <TaskLink href="/archive" icon={Archive} label={`ARCHIVE ${count}/${total}`} onNavigate={onNavigate} />
           <TaskLink href="/timeline" icon={Clock} label="TIMELINE" onNavigate={onNavigate} />
+          <TaskLink href="/archive" icon={Archive} label={`ARCHIVE ${count}/${total}`} onNavigate={onNavigate} />
+          <TaskLink href="/memory" icon={Sparkles} label="MEMORY" onNavigate={onNavigate} />
+          {endingUnlocked ? (
+            <TaskLink href="/ending" icon={TriangleAlert} label="SIGNAL LOST?" onNavigate={onNavigate} warn />
+          ) : (
+            <p className="col-span-2 flex min-h-11 items-center px-2 font-pixel text-lg text-foreground/50 sm:col-span-1 sm:ml-auto">
+              {'>'} 기록 {ENDING_THRESHOLD}개를 모으면 무언가 일어납니다... ({Math.min(count, ENDING_THRESHOLD)}/{ENDING_THRESHOLD})
+            </p>
+          )}
         </nav>
       </div>
     </div>
@@ -233,17 +262,24 @@ function TaskLink({
   icon: Icon,
   label,
   onNavigate,
+  warn,
 }: {
   href: string
   icon: typeof Home
   label: string
   onNavigate: ReturnType<typeof useGlitchLink>
+  warn?: boolean
 }) {
   return (
     <Link
       href={href}
       onClick={(event) => onNavigate(event, href)}
-      className="flex min-h-11 items-center justify-center gap-2 border-2 border-phosphor/60 px-4 font-pixel text-xl text-phosphor hover:bg-phosphor hover:text-black"
+      className={cn(
+        'flex min-h-11 items-center justify-center gap-2 border-2 px-4 font-pixel text-xl',
+        warn
+          ? 'blink border-warn text-warn hover:bg-warn hover:text-black'
+          : 'border-phosphor/60 text-phosphor hover:bg-phosphor hover:text-black',
+      )}
     >
       <Icon className="h-4 w-4" aria-hidden="true" />
       {label}

@@ -3,6 +3,12 @@
 @import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
+/* 넓고 세로도 넉넉한 화면: 마을 건물을 크게 그린다 (노트북처럼 낮은 화면에서는 한 화면에 들어오게 작게) */
+@custom-variant big {
+  @media (width >= 64rem) and (height >= 820px) {
+    @slot;
+  }
+}
 
 :root {
   --background: #060706;
