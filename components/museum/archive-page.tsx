@@ -6,14 +6,16 @@ import { useArchive } from '@/lib/archive-store'
 import { CATEGORY_LABELS } from '@/lib/data/archive'
 import { RANKS, nextRank, rankFor } from '@/lib/data/ranks'
 import { usePersistentStore } from '@/lib/persistent-store'
-import { memoryStore } from '@/lib/stores'
+import { endingStore, memoryStore } from '@/lib/stores'
 import { cn } from '@/lib/utils'
 import { PixelBadge } from '@/components/pixel-badge'
+import { ResetRecords } from '@/components/reset-records'
 import { ShareCard } from './share-card'
 
 export function ArchivePage() {
   const { records, count, total, percent, endingUnlocked } = useArchive()
   const [period] = usePersistentStore(memoryStore)
+  const [ending] = usePersistentStore(endingStore)
   const rank = rankFor(count)
   const next = nextRank(count)
   return (
@@ -82,6 +84,13 @@ export function ArchivePage() {
         <Link href="/ending" className="mt-5 flex items-center justify-between border-2 border-warn bg-warn/5 p-4 font-pixel text-xl text-warn hover:bg-warn hover:text-black">
           <span>!! SIGNAL LOST EVENT UNLOCKED !!</span><ArrowUpRight className="h-6 w-6" />
         </Link>
+      )}
+
+      {/* 마지막 신호까지 본 사람만: 처음부터 다시 즐기기 */}
+      {ending.seen && (
+        <div className="mt-4 border-t border-dashed border-foreground/20 pt-4 text-center">
+          <ResetRecords />
+        </div>
       )}
     </div>
   )
