@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, createHmac, randomBytes } from 'node:crypto'
 import { AVATAR_MAX } from '@/lib/avatar'
 import { RANKS } from '@/lib/data/ranks'
 
@@ -36,6 +36,8 @@ async function redis(commands: (string | number)[][]): Promise<unknown[]> {
 }
 
 const sha = (value: string) => createHash('sha256').update(value).digest('hex')
+/** IP처럼 경우의 수가 적은 값은 그냥 해시하면 거꾸로 맞혀 볼 수 있어서, 서버만 아는 비밀 값을 섞는다 */
+const secretHash = (value: string) => createHmac('sha256', `${REDIS_TOKEN}:guestbook`).update(value).digest('hex')
 
 function parse(raw: unknown): Stored | null {
   try {
@@ -64,10 +66,13 @@ function clean(value: unknown, max: number) {
 const BLOCKED = ['시발', '씨발', '씨바', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅄ', 'ㅂㅅ', '좆', '개새', '미친놈', '미친년', '느금', '니애미', '애미', '섹스', 'fuck', 'shit', 'sex']
 const LINK = /(https?:|www\.|\.(com|net|kr|io|me|xyz|ly)\b|t\.me|카톡\s*아이디|오픈\s*채팅)/i
 
+// 전화번호(010-1234-5678, 01012345678 등)와 이메일
+const CONTACT = /(01[016789][\s.-]?\d{3,4}[\s.-]?\d{4}|[\w.+-]+@[\w-]+\.[\w.]+)/
+
 function rejectReason(name: string, message: string) {
   const squashed = `${name}${message}`.toLowerCase().replace(/[\s.,!?~^*_\-+=/\\|'"`:;()[\]{}<>@#$%&0-9]/g, '')
   if (BLOCKED.some((word) => squashed.includes(word))) return '고운 말을 써 주세요 ^^;'
-  if (LINK.test(`${name} ${message}`)) return '주소나 연락처는 남길 수 없어요.'
+  if (LINK.test(`${name} ${message}`) || CONTACT.test(`${name} ${message}`)) return '주소나 연락처는 남길 수 없어요.'
   return ''
 }
 
@@ -98,7 +103,7 @@ export async function POST(request: Request) {
   const reason = rejectReason(name, message)
   if (reason) return json({ error: reason }, 400)
 
-  // 같은 사람이 연달아 도배하지 못하게 (IP는 해시로만, 20초 뒤 사라짐)
+  // 같은 사람이 연달아 도배하지 못하게 (IP는 비밀 값을 섞은 해시로만, 20초 뒤 사라짐. IP 자체는 저장 안 함)
   const ip = (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown'
   const entry: Stored = {
     id: `${Date.now().toString(36)}-${randomBytes(4).toString('hex')}`,
@@ -110,7 +115,7 @@ export async function POST(request: Request) {
     key: sha(token),
   }
   try {
-    const [ok] = await redis([['SET', `gb:cool:${sha(`gb-${ip}`).slice(0, 24)}`, 1, 'NX', 'EX', COOLDOWN_SECONDS]])
+    const [ok] = await redis([['SET', `gb:cool:${secretHash(ip).slice(0, 24)}`, 1, 'NX', 'EX', COOLDOWN_SECONDS]])
     if (ok !== 'OK') return json({ error: '조금 있다가 다시 남겨 주세요. (20초)' }, 429)
     await redis([
       ['LPUSH', LIST, JSON.stringify(entry)],
