@@ -15,7 +15,7 @@ export function ArchivePage() {
           <div>
             <p className="font-pixel text-lg text-aqua">INTERNET ARCHIVE / RECORDS</p>
             <h1 className="glow font-pixel text-5xl leading-none text-phosphor">YOUR ARCHIVE</h1>
-            <p className="mt-2 max-w-2xl text-sm text-foreground/70">마을에서 발견한 기록은 이곳에 보관됩니다. 모든 기록을 찾으면 마지막 신호가 열립니다.</p>
+            <p className="mt-2 max-w-2xl text-sm text-foreground/70">마을에서 발견한 기록은 이곳에 보관됩니다. 기록을 15개 모으면 마지막 신호가 열립니다.</p>
           </div>
           <Archive className="h-10 w-10 shrink-0 text-phosphor/70" aria-hidden="true" />
         </div>

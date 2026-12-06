@@ -94,7 +94,7 @@ export const ARCHIVE_ITEMS: ArchiveItem[] = [
     year: 2026,
     category: 'community',
     description: '처음 인터넷을 사용했던 시기를 바탕으로 만든 개인 탐험 경로.',
-    hint: '기억 메뉴에서 나만의 인터넷 기억을 선택해보세요.',
+    hint: '마을 첫 화면에서 언제 인터넷을 시작했는지 골라보세요.',
     route: '/memory',
   },
   {

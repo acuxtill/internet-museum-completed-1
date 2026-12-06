@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { Archive, ArrowLeft, ArrowUp, Clock, Globe, Home, Sparkles, Zap, ZapOff } from 'lucide-react'
+import { Archive, ArrowLeft, ArrowUp, Clock, Globe, Home, Zap, ZapOff } from 'lucide-react'
 import { useArchive } from '@/lib/archive-store'
 import { FAMILY_SITES } from '@/lib/data/family-sites'
 import { useGlitchNavigate } from '@/lib/glitch'
@@ -21,9 +21,8 @@ type BrowserShellProps = {
 
 const TOOLBAR_LINKS = [
   { href: '/village', label: '마을', icon: Home },
-  { href: '/timeline', label: '타임라인', icon: Clock },
   { href: '/archive', label: '아카이브', icon: Archive },
-  { href: '/memory', label: '기억', icon: Sparkles },
+  { href: '/timeline', label: '타임라인', icon: Clock },
 ]
 
 export function BrowserShell({ title, children, contentClassName }: BrowserShellProps) {

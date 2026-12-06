@@ -15,10 +15,8 @@ export const ACCENTS: Record<Place['accent'], { text: string; border: string; bg
   },
 }
 
-/** 처음 온 사람에게 권하는 첫 목적지 (하늘이 쪽지와 같은 곳) */
-export const RECOMMENDED_PLACE = 'homepage'
 
-/** 그 시절 반짝이 GIF 같은 NEW! / ★추천★ 배지 */
+/** 그 시절 반짝이 GIF 같은 NEW! / ★다음★ 배지 (다음 = 추천 동선의 다음 목적지) */
 export function NewBadge({ recommended, className }: { recommended?: boolean; className?: string }) {
   return (
     <span
@@ -29,7 +27,7 @@ export function NewBadge({ recommended, className }: { recommended?: boolean; cl
         className,
       )}
     >
-      {recommended ? '★추천★' : 'NEW!'}
+      {recommended ? '★다음★' : 'NEW!'}
     </span>
   )
 }
@@ -76,7 +74,7 @@ function Windows({ rows, cols, accent, seed }: { rows: number; cols: number; acc
   )
 }
 
-export function Building({ place, discovered }: { place: Place; discovered: boolean }) {
+export function Building({ place, discovered, recommended }: { place: Place; discovered: boolean; recommended?: boolean }) {
   const accent = ACCENTS[place.accent]
   const { shape } = place
   const seed = place.id.length
@@ -163,12 +161,14 @@ export function Building({ place, discovered }: { place: Place; discovered: bool
 
         <span className="mt-auto block h-6 w-5 border-2 border-b-0 border-foreground/40 bg-black lg:h-8 lg:w-6" />
 
-        {discovered ? (
+        {recommended ? (
+          <NewBadge recommended className="absolute -right-3 -top-3" />
+        ) : discovered ? (
           <span className="absolute -right-2 -top-2 border border-phosphor bg-black px-1 font-pixel text-xs text-phosphor">
             ✓ VISITED
           </span>
         ) : (
-          <NewBadge recommended={place.id === RECOMMENDED_PLACE} className="absolute -right-3 -top-3" />
+          <NewBadge className="absolute -right-3 -top-3" />
         )}
       </div>
     </div>
