@@ -9,7 +9,9 @@ import { usePersistentStore } from '@/lib/persistent-store'
 import { endingStore, memoryStore } from '@/lib/stores'
 import { cn } from '@/lib/utils'
 import { PixelBadge } from '@/components/pixel-badge'
+import { ProfileEditor } from '@/components/profile-editor'
 import { ResetRecords } from '@/components/reset-records'
+import { SaveCodePanel } from './save-code-panel'
 import { ShareCard } from './share-card'
 
 export function ArchivePage() {
@@ -65,6 +67,12 @@ export function ArchivePage() {
           <ShareCard count={count} total={total} period={period} />
         </section>
       </header>
+
+      {/* 내 픽셀 캐릭터 + 이어하기 코드 */}
+      <div className="mt-4 grid items-start gap-3 lg:grid-cols-2">
+        <ProfileEditor />
+        <SaveCodePanel />
+      </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {records.map((item) => (

@@ -53,7 +53,9 @@ ATDT 01410 ...
 
 ## 내 기록은 어디에?
 
-방명록, 채팅, 댓글, 게임 점수, 발견한 기록, 설정은 모두 **내 브라우저(localStorage)에만** 저장됩니다. 서버로 보내지지 않으며, 브라우저 데이터를 지우면 처음부터 다시 관람하게 됩니다. 자세한 내용은 사이트의 [개인정보처리방침](https://www.internetmuseum.kr/privacy)을 참고하세요.
+채팅, 댓글, 게임 점수, 발견한 기록, 픽셀 캐릭터, 설정은 **내 브라우저(localStorage)에만** 저장됩니다. 하늘이 미니홈피의 **모두의 방명록**에 남긴 글만 다른 방문자에게 보이도록 서버(Upstash Redis)에 저장됩니다. 다른 기기에서 이어 하려면 YOUR ARCHIVE의 **이어하기 코드(SAVE CODE)** 를 쓰면 됩니다.
+
+> 모두의 방명록을 켜려면 Vercel 프로젝트에 Upstash Redis를 연결해 `KV_REST_API_URL`·`KV_REST_API_TOKEN` 환경 변수를 넣으세요. 없으면 예전처럼 내 브라우저에만 저장됩니다. `GUESTBOOK_ADMIN_KEY`를 넣으면 `DELETE /api/guestbook` 요청에 `x-admin-key` 헤더로 아무 글이나 지울 수 있습니다. 자세한 내용은 사이트의 [개인정보처리방침](https://www.internetmuseum.kr/privacy)을 참고하세요.
 
 ## 만든 재료
 

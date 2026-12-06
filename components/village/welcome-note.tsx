@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Mail, X } from 'lucide-react'
 import { discover } from '@/lib/archive-store'
@@ -118,6 +119,9 @@ export function WelcomeNote({ variant, className }: { variant: 'scene' | 'inline
                 {p.id === 'unknown' ? '기억 안 남' : p.label.replace(/ /g, '')}
               </button>
             ))}
+            <Link href="/archive#save" className={cn('pt-0.5 text-right text-[11px] text-[#000080] underline underline-offset-2', inline ? 'col-span-2' : 'col-span-4')}>
+              다른 기기에서 하던 기록이 있다면? 이어하기 코드 →
+            </Link>
           </div>
         )}
       </div>

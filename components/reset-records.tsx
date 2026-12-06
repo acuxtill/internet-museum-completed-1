@@ -3,8 +3,8 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 
-/** 화면 효과 같은 설정은 남기고, 체험 기록(inf:*)만 지운다 */
-const KEEP = new Set(['inf:settings:v1'])
+/** 화면 효과 설정, 픽셀 프로필, 모두의 방명록 열쇠는 남기고 체험 기록(inf:*)만 지운다 */
+const KEEP = new Set(['inf:settings:v1', 'inf:profile:v1', 'inf:shared-guestbook:v1'])
 
 function wipeRecords() {
   try {
@@ -59,7 +59,7 @@ export function ResetRecords({ tone = 'crt', className }: { tone?: 'paper' | 'cr
         WARNING: ALL RECORDS WILL BE LOST
       </p>
       <p id="reset-desc" className={cn('mt-2 [word-break:keep-all]', paper ? 'text-sm leading-6 text-black/70' : 'text-lg leading-6 text-foreground/75')}>
-        모은 기록과 배지, 방명록·채팅·게임 점수가 모두 지워지고 첫 접속 화면부터 다시 시작해요. 정말 초기화할까요?
+        모은 기록과 배지, 이 브라우저에 남긴 방명록·채팅·게임 점수가 모두 지워지고 첫 접속 화면부터 다시 시작해요. 정말 초기화할까요?
       </p>
       <div className="mt-4 flex justify-end gap-2">
         <button

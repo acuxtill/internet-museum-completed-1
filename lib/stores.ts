@@ -6,6 +6,10 @@ export type GuestbookEntry = {
   name: string
   message: string
   createdAt: string
+  /** 픽셀 캐릭터 (lib/avatar). 예전 글에는 없다 */
+  avatar?: number
+  /** 남길 때의 레벨 배지: RANKS 순번 + 1, 0이면 배지 없음 */
+  level?: number
 }
 
 export type ChatMessage = {
@@ -64,3 +68,8 @@ export const welcomeNoteStore = createPersistentStore<boolean>('inf:welcome-note
 export const endingStore = createPersistentStore<{ seen: boolean }>('inf:ending:v1', { seen: false })
 /** 부팅(접속) 연출을 한 번 끝까지 봤는지. 본 사람은 다음부터 바로 마을로 간다 (/?boot 로 다시 볼 수 있음) */
 export const bootSeenStore = createPersistentStore<boolean>(BOOT_SEEN_KEY, false)
+
+/** 방명록에 쓰는 내 닉네임 + 픽셀 캐릭터 (lib/avatar 숫자, 기본: 갈색 머리·하늘색 배경) */
+export const profileStore = createPersistentStore<{ name: string; avatar: number }>('inf:profile:v1', { name: '', avatar: 1028 })
+/** 모두의 방명록에서 내가 쓴 글을 지울 때 쓰는 열쇠와 내 글 id. 기록을 초기화해도 남긴다 */
+export const sharedGuestbookStore = createPersistentStore<{ token: string; mine: string[] }>('inf:shared-guestbook:v1', { token: '', mine: [] })
