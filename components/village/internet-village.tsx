@@ -8,6 +8,7 @@ import { useArchive } from '@/lib/archive-store'
 import { ENDING_THRESHOLD } from '@/lib/data/archive'
 import { PLACES, type Place } from '@/lib/data/places'
 import { nextHint, recordsAt, routeFor } from '@/lib/data/routes'
+import { rankFor } from '@/lib/data/ranks'
 import { useGlitchNavigate } from '@/lib/glitch'
 import { useHydrated, usePersistentStore } from '@/lib/persistent-store'
 import { memoryStore } from '@/lib/stores'
@@ -135,7 +136,15 @@ export function InternetVillage() {
           <div className="min-w-0 shrink-0 sm:w-80">
             <Link href="/archive" onClick={(event) => onNavigate(event, '/archive')} className="group block outline-none" aria-label={`아카이브 보기: 기록 ${total}개 중 ${count}개 발견`}>
               <p className="flex items-baseline justify-between gap-3 font-pixel text-lg tracking-widest text-foreground/60 group-hover:text-phosphor">
-                <span>모은 기록</span>
+                <span className="min-w-0 truncate">
+                  {hydrated && rankFor(count) ? (
+                    <span className="tracking-normal text-warn/90">
+                      {rankFor(count)?.level} {rankFor(count)?.name}
+                    </span>
+                  ) : (
+                    '모은 기록'
+                  )}
+                </span>
                 <span className="glow text-3xl leading-none tracking-normal text-phosphor">
                   {String(count).padStart(2, '0')}
                   <span className="text-xl text-phosphor/50">/{total}</span>

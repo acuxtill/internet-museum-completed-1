@@ -95,7 +95,7 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
     tags: ['여름방학', '방학계획', '떡볶이'],
     comments: [
-      { id: 'b4-1', name: '영희', text: '3번 같이 하자!! 한컴타자 대결 ㄱㄱ', createdAt: '2005-07-09T18:20:00' },
+      { id: 'b4-1', name: '영희', text: '3번 같이 하자!! 타자연습 대결 ㄱㄱ', createdAt: '2005-07-09T18:20:00' },
       { id: 'b4-2', name: '민수', text: '4번은 안 할 거잖아 ㅋㅋㅋ', createdAt: '2005-07-09T19:05:00' },
     ],
   },

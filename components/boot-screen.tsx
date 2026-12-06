@@ -6,7 +6,7 @@ import { useArchive } from '@/lib/archive-store'
 import { bootSeenStore } from '@/lib/stores'
 
 const BIOS_LINES = [
-  'NETBIOS v2.01  (C) 2001 INTERNET ARCHIVE SYSTEMS',
+  'NETBIOS v2.01  (C) 2001 INTERNET MUSEUM SYSTEMS',
   'CPU : PENTIUM III 800MHz ........ OK',
   'MEMORY TEST : 131072K ........... OK',
   'MODEM : 56K V.90 ................ OK',
@@ -89,8 +89,8 @@ export function BootScreen() {
 
         <div className="border-y-2 border-dashed border-phosphor/60 py-8 text-center">
           <p className="text-sm tracking-[0.4em] text-phosphor/60">404: INTERNET NOT FOUND</p>
-          <h1 className="glow glitch-text mt-2 text-5xl tracking-widest sm:text-7xl" data-text="INTERNET ARCHIVE">
-            INTERNET ARCHIVE
+          <h1 className="glow glitch-text mt-2 text-5xl tracking-widest sm:text-7xl" data-text="INTERNET MUSEUM">
+            INTERNET MUSEUM
           </h1>
           <p className="mt-2 text-lg text-foreground/80 sm:text-xl">사라진 인터넷 박물관</p>
 

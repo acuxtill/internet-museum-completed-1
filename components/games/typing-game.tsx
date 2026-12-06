@@ -92,7 +92,7 @@ export function TypingGame() {
       <div className="flex flex-wrap items-center justify-between gap-2 font-pixel text-lg">
         <h2 className="flex items-center gap-2 text-2xl text-phosphor">
           <Keyboard className="h-5 w-5" aria-hidden="true" />
-          {'한컴 타자연습 (가짜)'}
+          {'타자연습 2001 (가짜)'}
         </h2>
         <p className="text-foreground/60">
           BEST <span className="text-warn">{games.typingBest ?? '---'}</span> CPM

@@ -165,7 +165,7 @@ export const ARCHIVE_ITEMS: ArchiveItem[] = [
     title: 'TYPING GAME',
     year: 2001,
     category: 'game',
-    description: '한컴타자연습의 산성비. 타수가 곧 인터넷 실력이던 시절.',
+    description: '타자연습 게임의 산성비. 타수가 곧 인터넷 실력이던 시절.',
     hint: '타자 게임을 끝까지 플레이해보세요.',
     route: '/games',
   },
