@@ -8,6 +8,7 @@ import { RANKS, nextRank, rankFor } from '@/lib/data/ranks'
 import { usePersistentStore } from '@/lib/persistent-store'
 import { memoryStore } from '@/lib/stores'
 import { cn } from '@/lib/utils'
+import { PixelBadge } from '@/components/pixel-badge'
 import { ShareCard } from './share-card'
 
 export function ArchivePage() {
@@ -32,12 +33,13 @@ export function ArchivePage() {
         </div>
         <section aria-labelledby="rank-title" className="mt-3 border border-warn/40 bg-crt p-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="rank-title" className="font-pixel text-xl text-warn">
-              MY RANK{' '}
-              <span className="glow text-2xl">{rank ? `${rank.level} ${rank.name}` : 'Lv.0 접속 대기'}</span>
+            <h2 id="rank-title" className="flex items-center gap-2 font-pixel text-xl text-warn">
+              MY BADGE
+              {rank && <PixelBadge rank={rank} className="h-7 w-7" />}
+              <span className="glow text-2xl">{rank ? rank.level : 'Lv.0'}</span>
             </h2>
             <p className="font-pixel text-lg text-foreground/60">
-              {next ? `다음 등급 ${next.level} ${next.name}까지 기록 ${next.min - count}개` : '최고 등급 달성!'}
+              {next ? `다음 배지 ${next.level}까지 기록 ${next.min - count}개` : '모든 배지를 모았습니다!'}
             </p>
           </div>
           <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -46,14 +48,14 @@ export function ArchivePage() {
               return (
                 <li
                   key={r.level}
-                  title={got ? r.desc : `기록 ${r.min}개를 모으면 받을 수 있어요`}
+                  title={got ? `${r.level} ${r.item}` : `기록 ${r.min}개를 모으면 받을 수 있어요`}
                   className={cn(
-                    'border-2 px-2 py-1.5 text-center font-pixel leading-tight',
-                    got ? '-rotate-2 border-black bg-warn text-black shadow-[2px_2px_0_#000]' : 'border-dashed border-foreground/20 text-foreground/35',
+                    'flex flex-col items-center gap-1 border-2 px-2 py-2 text-center font-pixel leading-tight',
+                    got ? 'border-warn/60 bg-[#2a322c]' : 'border-dashed border-foreground/15',
                   )}
                 >
-                  <span className="block text-base">{got ? r.level : '???'}</span>
-                  <span className="block text-lg">{got ? r.name : `기록 ${r.min}`}</span>
+                  <PixelBadge rank={r} locked={!got} className={cn('h-12 w-12', got && 'float-y')} />
+                  <span className={cn('block text-base', got ? 'text-warn' : 'text-foreground/35')}>{got ? r.level : `기록 ${r.min}`}</span>
                 </li>
               )
             })}

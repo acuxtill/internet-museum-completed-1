@@ -9,6 +9,7 @@ import { ENDING_THRESHOLD } from '@/lib/data/archive'
 import { PLACES, type Place } from '@/lib/data/places'
 import { nextHint, recordsAt, routeFor } from '@/lib/data/routes'
 import { rankFor } from '@/lib/data/ranks'
+import { PixelBadge } from '@/components/pixel-badge'
 import { useGlitchNavigate } from '@/lib/glitch'
 import { useHydrated, usePersistentStore } from '@/lib/persistent-store'
 import { memoryStore } from '@/lib/stores'
@@ -138,8 +139,9 @@ export function InternetVillage() {
               <p className="flex items-baseline justify-between gap-3 font-pixel text-lg tracking-widest text-foreground/60 group-hover:text-phosphor">
                 <span className="min-w-0 truncate">
                   {hydrated && rankFor(count) ? (
-                    <span className="tracking-normal text-warn/90">
-                      {rankFor(count)?.level} {rankFor(count)?.name}
+                    <span className="flex items-center gap-1.5 tracking-normal text-warn/90">
+                      <PixelBadge rank={rankFor(count)!} className="h-5 w-5" />
+                      {rankFor(count)?.level}
                     </span>
                   ) : (
                     '모은 기록'

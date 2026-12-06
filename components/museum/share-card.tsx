@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import { Download, Share2, X } from 'lucide-react'
-import { RANKS, rankFor } from '@/lib/data/ranks'
+import { RANKS, rankFor, spritePixels, type Rank } from '@/lib/data/ranks'
 import { PERIODS } from '@/lib/data/routes'
+import { shareUrl } from '@/lib/share'
 import { SITE_URL } from '@/lib/site'
 import type { MemoryPeriod } from '@/lib/stores'
 
@@ -25,6 +26,13 @@ function fontStack() {
   const pixel = style.getPropertyValue('--font-vt323').trim() || 'monospace'
   const mono = style.getPropertyValue('--font-nanum').trim() || 'monospace'
   return { pixel: `${pixel}, ${mono}, monospace`, mono: `${mono}, monospace` }
+}
+
+function drawSprite(ctx: CanvasRenderingContext2D, rank: Rank, x: number, y: number, px: number, locked = false) {
+  for (const pixel of spritePixels(rank.sprite, locked)) {
+    ctx.fillStyle = pixel.color
+    ctx.fillRect(x + pixel.x * px, y + pixel.y * px, px, px)
+  }
 }
 
 async function drawCard({ count, total, period }: { count: number; total: number; period: MemoryPeriod | null }) {
@@ -124,34 +132,37 @@ async function drawCard({ count, total, period }: { count: number; total: number
     ctx.fillRect(startX + i * (bw + gap), 700, bw, 34)
   }
 
-  // 등급 배지
-  const badgeY = 790
-  const label = rank ? `${rank.level}  ${rank.name}` : 'Lv.0  접속 대기'
-  ctx.font = `bold 44px ${fonts.mono}`
-  const bwidth = ctx.measureText(label).width + 80
-  ctx.save()
-  ctx.translate(center, badgeY + 40)
-  ctx.rotate(-0.03)
-  ctx.fillStyle = '#000'
-  ctx.fillRect(-bwidth / 2 + 6, -34, bwidth, 80)
+  // 레벨 배지 (픽셀아트) + 레벨
+  const badge = rank ?? RANKS[0]
+  const px = 7
+  const bsize = badge.sprite.length * px
+  const bx = center - bsize - 30
+  const by = 762
+  ctx.fillStyle = '#2a322c'
+  ctx.fillRect(bx - 12, by - 12, bsize + 24, bsize + 24)
+  ctx.strokeStyle = 'rgba(255,210,63,.6)'
+  ctx.lineWidth = 3
+  ctx.strokeRect(bx - 12, by - 12, bsize + 24, bsize + 24)
+  drawSprite(ctx, badge, bx, by, px, !rank)
+  ctx.textAlign = 'left'
+  glow('rgba(255,210,63,.6)', 14)
   ctx.fillStyle = C.warn
-  ctx.fillRect(-bwidth / 2, -40, bwidth, 80)
-  ctx.fillStyle = '#000'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(label, 0, 2)
-  ctx.restore()
+  ctx.font = `86px ${fonts.pixel}`
+  ctx.fillText(rank ? rank.level : 'Lv.0', center - 4, by + bsize - 14)
+  noGlow()
+  ctx.textAlign = 'center'
 
   // 모은 배지 줄
-  ctx.textBaseline = 'alphabetic'
-  ctx.font = `28px ${fonts.pixel}`
-  const marks = RANKS.map((r) => (count >= r.min ? '★' : '☆')).join(' ')
-  ctx.fillStyle = C.warn
-  ctx.fillText(marks, center, 905)
+  const mini = 3
+  const msize = 12 * mini
+  const mgap = 14
+  const mstart = center - (RANKS.length * (msize + mgap) - mgap) / 2
+  RANKS.forEach((r, i) => drawSprite(ctx, r, mstart + i * (msize + mgap), 885, mini, count < r.min))
 
-  // 주소
-  ctx.fillStyle = C.muted
-  ctx.font = `30px ${fonts.pixel}`
-  ctx.fillText(SITE_URL.replace(/^https?:\/\//, ''), center, 965)
+  // 초대 + 주소 (이미지만 공유돼도 어디로 오면 되는지 보이게)
+  ctx.fillStyle = C.warn
+  ctx.font = `bold 30px ${fonts.mono}`
+  ctx.fillText(`▶ 나도 접속해보기  ·  ${SITE_URL.replace(/^https?:\/\//, '')}`, center, 975)
 
   // 주사선
   ctx.fillStyle = 'rgba(0,0,0,.18)'
@@ -189,18 +200,24 @@ export function ShareCard({ count, total, period }: { count: number; total: numb
 
   const share = async () => {
     if (!card) return
-    const text = `사라진 인터넷 박물관에서 아카이브 ${total ? Math.round((count / total) * 100) : 0}% 달성!`
+    // 링크를 공유한다: 받은 친구는 미리보기로 이 카드를 보고, 누르면 '나도 접속해보기' 페이지로 온다
+    const url = shareUrl(count, period)
+    const text = `사라진 인터넷 박물관에서 아카이브 ${total ? Math.round((count / total) * 100) : 0}% 달성! 너도 접속해봐 ▶`
     try {
-      if (navigator.canShare?.({ files: [card.file] })) {
-        await navigator.share({ files: [card.file], title: '사라진 인터넷 박물관', text: `${text} ${SITE_URL}` })
-      } else if (navigator.share) {
-        await navigator.share({ title: '사라진 인터넷 박물관', text, url: SITE_URL })
+      if (navigator.share) {
+        await navigator.share({ title: '사라진 인터넷 박물관', text, url })
       } else {
-        await navigator.clipboard.writeText(`${text} ${SITE_URL}`)
-        setError('공유 기능이 없는 브라우저라 문구와 주소를 복사했어요. 이미지는 저장해서 올려 주세요.')
+        await navigator.clipboard.writeText(`${text} ${url}`)
+        setError('링크를 복사했어요! 카톡이나 SNS에 붙여 넣으면 이 카드가 미리보기로 보여요.')
       }
-    } catch {
-      // 사용자가 공유 창을 닫은 경우
+    } catch (error) {
+      if ((error as Error)?.name === 'AbortError') return // 공유 창을 닫은 경우
+      try {
+        await navigator.clipboard.writeText(`${text} ${url}`)
+        setError('링크를 복사했어요! 카톡이나 SNS에 붙여 넣으면 이 카드가 미리보기로 보여요.')
+      } catch {
+        setError(`이 주소를 복사해서 보내 주세요: ${url}`)
+      }
     }
   }
 
@@ -229,7 +246,7 @@ export function ShareCard({ count, total, period }: { count: number; total: numb
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             <button type="button" onClick={share} className="flex min-h-11 items-center gap-2 border-2 border-warn px-4 font-pixel text-xl text-warn hover:bg-warn hover:text-black">
               <Share2 className="h-4 w-4" aria-hidden="true" />
-              공유하기
+              링크 공유하기
             </button>
             <a
               href={card.url}

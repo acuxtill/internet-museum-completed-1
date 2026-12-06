@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { onDiscover } from '@/lib/archive-store'
 import { ENDING_THRESHOLD, TOTAL_RECORDS } from '@/lib/data/archive'
 import { rankUpAt, type Rank } from '@/lib/data/ranks'
+import { PixelBadge } from './pixel-badge'
 
 type Toast = { id: string; title: string; count: number; ending: boolean; rank: Rank | null }
 
@@ -37,8 +38,11 @@ export function DiscoveryToast() {
             ARCHIVE {String(toast.count).padStart(2, '0')} / {TOTAL_RECORDS}
           </p>
           {toast.rank && (
-            <p className="mt-1 border-t border-dashed border-current/40 pt-1 text-lg text-warn">
-              ★ 등급 UP! <span className="glow">{toast.rank.level} {toast.rank.name}</span>
+            <p className="mt-1 flex items-center gap-2 border-t border-dashed border-current/40 pt-1.5 text-lg text-warn">
+              <PixelBadge rank={toast.rank} className="float-y h-8 w-8 shrink-0" />
+              <span>
+                배지 획득! <span className="glow">{toast.rank.level}</span>
+              </span>
             </p>
           )}
           {toast.ending && (
